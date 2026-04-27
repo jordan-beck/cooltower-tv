@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cool Tower: Live!</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- ── App shell ─────────────────────────────────────────── -->
+    <div class="app">
+
+      <!-- ── Sidebar (desktop) ─────────────────────────────── -->
+      <aside class="sidebar" id="sidebar" aria-label="Navigation">
+        <div class="sidebar-inner">
+
+          <!-- Logo -->
+          <a href="/" class="sidebar-logo-link">
+            <img src="cool tower_1.png" alt="Cool Tower" class="sidebar-logo" />
+          </a>
+
+          <!-- Section label -->
+          <p class="sidebar-section-label">Live Streams</p>
+
+          <!-- Stream nav -->
+          <nav class="sidebar-nav" role="tablist" aria-label="Stream selector">
+            <button
+              id="btn-twitch"
+              class="stream-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="wrap-twitch"
+              data-stream="twitch"
+            >
+              <span class="stream-btn-platform twitch-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+              </span>
+              <span class="stream-btn-info">
+                <span class="stream-btn-name">oddlysuggestive</span>
+                <span class="stream-btn-platform-name">Twitch</span>
+              </span>
+              <span class="stream-btn-indicators">
+                <span class="live-badge" id="twitch-badge" aria-label="Live on Twitch">LIVE</span>
+                <span class="dot" id="twitch-dot" aria-hidden="true"></span>
+              </span>
+            </button>
+
+            <button
+              id="btn-youtube"
+              class="stream-btn active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="wrap-youtube"
+              data-stream="youtube"
+            >
+              <span class="stream-btn-platform yt-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </span>
+              <span class="stream-btn-info">
+                <span class="stream-btn-name">cooltowerfan</span>
+                <span class="stream-btn-platform-name">YouTube</span>
+              </span>
+              <span class="stream-btn-indicators">
+                <span class="live-badge" id="youtube-badge" aria-label="Live on YouTube">LIVE</span>
+                <span class="dot" id="youtube-dot" aria-hidden="true"></span>
+              </span>
+            </button>
+          </nav>
+
+          <!-- Spacer -->
+          <div class="sidebar-spacer"></div>
+
+          <!-- Bepper counter -->
+          <div class="sidebar-beppers">
+            <img src="bepper.svg" alt="Bepper" class="bepper-icon" aria-hidden="true" />
+            <span class="bepper-count" id="header-bepper-count">—</span>
+            <span class="bepper-label">Beppers</span>
+          </div>
+
+          <!-- Crenellation edge (right side of sidebar) -->
+          <div class="sidebar-battlements" aria-hidden="true"></div>
+        </div>
+      </aside>
+
+      <!-- ── Main content ───────────────────────────────────── -->
+      <div class="main">
+
+        <!-- Mobile header (hidden on desktop) -->
+        <header class="mobile-header" id="mobile-header" aria-label="Cool Tower">
+          <a href="/" class="logo-link">
+            <img src="cool tower_1.png" alt="Cool Tower" class="logo" />
+          </a>
+          <nav class="mobile-nav" role="tablist" aria-label="Stream selector">
+            <button id="btn-twitch-m" class="mobile-stream-btn" data-stream="twitch">
+              <span class="twitch-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+              </span>
+              oddlysuggestive
+              <span class="dot" id="twitch-dot-m" aria-hidden="true"></span>
+            </button>
+            <button id="btn-youtube-m" class="mobile-stream-btn active" data-stream="youtube">
+              <span class="yt-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </span>
+              cooltowerfan
+              <span class="dot" id="youtube-dot-m" aria-hidden="true"></span>
+            </button>
+          </nav>
+          <div class="mobile-beppers">
+            <img src="bepper.svg" alt="" class="bepper-icon-sm" aria-hidden="true" />
+            <span id="header-bepper-count-m">—</span>
+          </div>
+          <div class="mobile-battlements" aria-hidden="true"></div>
+        </header>
+
+        <!-- ── Stage ───────────────────────────────────────── -->
+        <div class="stage" id="stage">
+          <div class="stream-pane" id="wrap-twitch" role="tabpanel" aria-labelledby="btn-twitch">
+            <div id="twitch-embed"></div>
+            <div class="offline-overlay" id="twitch-offline">
+              <div class="offline-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+              </div>
+              <p class="offline-title">The tower is dark</p>
+              <p class="offline-sub">oddlysuggestive is not streaming</p>
+            </div>
+          </div>
+
+          <div class="stream-pane active" id="wrap-youtube" role="tabpanel" aria-labelledby="btn-youtube">
+            <div id="youtube-player"></div>
+            <div class="offline-overlay" id="youtube-offline">
+              <div class="offline-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </div>
+              <p class="offline-title">The tower is dark</p>
+              <p class="offline-sub">cooltowerfan is not streaming</p>
+            </div>
+          </div>
+
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="scanlines" aria-hidden="true"></div>
+        </div>
+
+        <!-- ── VOD Gallery ─────────────────────────────────── -->
+        <section class="gallery" id="gallery" aria-label="Recent streams">
+          <div class="gallery-header">
+            <div class="gallery-rule" aria-hidden="true"></div>
+            <h2 class="gallery-title">Recent Dispatches</h2>
+            <div class="gallery-rule" aria-hidden="true"></div>
+          </div>
+          <div class="gallery-grid" id="gallery-grid" role="list"></div>
+        </section>
+
+        <!-- ── The Inner Keep ──────────────────────────────── -->
+        <section class="keep" id="members" aria-label="The Inner Keep">
+          <div class="portcullis" aria-hidden="true">
+            <div class="portcullis-bars"></div>
+          </div>
+
+          <div class="keep-inner">
+            <p class="keep-eyebrow">Members Only</p>
+            <h2 class="keep-title">The Inner Keep</h2>
+
+            <div class="keep-grid">
+              <div class="keep-card">
+                <div class="keep-card-lock" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div class="keep-card-label">RESTRICTED</div>
+                <div class="keep-card-title">VOD Archive</div>
+                <div class="keep-card-desc">Every stream, ever.</div>
+              </div>
+              <div class="keep-card">
+                <div class="keep-card-lock" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
+                <div class="keep-card-label">RESTRICTED</div>
+                <div class="keep-card-title">Best Plays</div>
+                <div class="keep-card-desc">Curated Beppers highlights.</div>
+              </div>
+              <div class="keep-card">
+                <div class="keep-card-lock" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div class="keep-card-label">RESTRICTED</div>
+                <div class="keep-card-title">The War Room</div>
+                <div class="keep-card-desc">Strats, clips, and chaos.</div>
+              </div>
+            </div>
+
+            <div class="pledge-area">
+              <button class="pledge-btn" id="pledge-btn">Pledge Allegiance</button>
+              <p class="pledge-counter" id="click-counter">0 oaths sworn</p>
+              <p class="pledge-msg" id="pledge-msg" aria-live="polite"></p>
+              <a href="/labyrinth.html" class="keep-enter-btn" id="join-real-btn" tabindex="-1" aria-hidden="true">Enter the Allegiance Labyrinth</a>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /.main -->
+    </div><!-- /.app -->
+
+    <script src="https://embed.twitch.tv/embed/v1.js"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
