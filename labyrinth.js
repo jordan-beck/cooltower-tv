@@ -196,6 +196,7 @@ function loadLevel(level) {
     case 'moving-button': renderMovingButton(level); break;
     case 'type-answer':   renderTypeAnswer(level);   break;
     case 'free-gift':     renderFreeGift(level);     break;
+    case 'reverse-tetris': renderReverseTetris(level); break;
     default:
       arenaEl.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><p style="font-family:'Cinzel',serif;letter-spacing:0.2em;color:var(--parchment-dim);">Level ${level.id}</p></div>`;
   }
@@ -388,6 +389,195 @@ function renderFreeGift(level) {
     // Fade in continue button after image has revealed
     setTimeout(() => { continueBtn.style.opacity = '1'; }, 700);
   });
+}
+
+// ── reverse-tetris ────────────────────────────────────────────
+function renderReverseTetris(level) {
+  const COLS       = 8;
+  const ROWS       = 16;
+  const BLOCK_W    = 1;   // columns wide
+  const BLOCK_H    = 2;   // rows tall
+  const FALL_SPEED = 500; // ms per row drop
+
+  const card = document.createElement('div');
+  card.className = 'l4-card';
+  card.innerHTML = `
+    <div class="l4-inner">
+      <canvas id="l4-canvas"></canvas>
+      <div class="l4-controls">
+        <button class="ct-btn l4-left">&#8592;</button>
+        <button class="ct-btn l4-right">&#8594;</button>
+      </div>
+    </div>`;
+  arenaEl.appendChild(card);
+
+  const canvas  = card.querySelector('#l4-canvas');
+  const ctx     = canvas.getContext('2d');
+  const leftBtn = card.querySelector('.l4-left');
+  const rightBtn= card.querySelector('.l4-right');
+
+  // Size canvas to fit arena
+  const arenaH = arenaEl.offsetHeight;
+  const arenaW = arenaEl.offsetWidth;
+  const cellH  = Math.floor(Math.min(arenaH * 0.78, 480) / ROWS);
+  const cellW  = Math.floor(Math.min(arenaW * 0.5, 240) / COLS);
+  canvas.width  = cellW * COLS;
+  canvas.height = cellH * ROWS;
+
+  // Board — 0 = empty, 1 = filled
+  const board = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
+
+  // Current falling piece
+  let piece = null;
+  let fallTimer = null;
+  let gameOver  = false;
+
+  const TORCH     = '#c87a18';
+  const TORCH_DIM = '#8a5010';
+  const STONE     = '#1a1714';
+  const BORDER    = 'rgba(200,122,24,0.2)';
+
+  function spawnPiece() {
+    const col = Math.floor(Math.random() * (COLS - BLOCK_W + 1));
+    piece = { col, row: -BLOCK_H };
+  }
+
+  function drawBoard() {
+    // Background
+    ctx.fillStyle = STONE;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(200,122,24,0.06)';
+    ctx.lineWidth = 0.5;
+    for (let r = 0; r <= ROWS; r++) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * cellH);
+      ctx.lineTo(canvas.width, r * cellH);
+      ctx.stroke();
+    }
+    for (let c = 0; c <= COLS; c++) {
+      ctx.beginPath();
+      ctx.moveTo(c * cellW, 0);
+      ctx.lineTo(c * cellW, canvas.height);
+      ctx.stroke();
+    }
+
+    // Placed blocks
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c]) {
+          ctx.fillStyle = TORCH_DIM;
+          ctx.fillRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
+          ctx.strokeStyle = TORCH;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
+        }
+      }
+    }
+
+    // Falling piece
+    if (piece) {
+      for (let r = 0; r < BLOCK_H; r++) {
+        const pr = piece.row + r;
+        if (pr < 0) continue;
+        ctx.fillStyle = TORCH;
+        ctx.fillRect(piece.col * cellW + 1, pr * cellH + 1, cellW - 2, cellH - 2);
+        ctx.strokeStyle = '#e8a030';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(piece.col * cellW + 1, pr * cellH + 1, cellW - 2, cellH - 2);
+      }
+    }
+
+    // Border
+    ctx.strokeStyle = BORDER;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function collides(col, row) {
+    for (let r = 0; r < BLOCK_H; r++) {
+      const pr = row + r;
+      if (pr >= ROWS) return true;
+      if (pr >= 0 && col >= 0 && col < COLS && board[pr][col]) return true;
+    }
+    return false;
+  }
+
+  function lockPiece() {
+    for (let r = 0; r < BLOCK_H; r++) {
+      const pr = piece.row + r;
+      if (pr >= 0 && pr < ROWS) board[pr][piece.col] = 1;
+    }
+    // Check if topped out — any block in row 0
+    if (board[0].some(c => c === 1)) {
+      gameOver = true;
+      clearInterval(fallTimer);
+      drawBoard();
+      showWin();
+      return;
+    }
+    spawnPiece();
+  }
+
+  function stepDown() {
+    if (gameOver) return;
+    const nextRow = piece.row + 1;
+    if (collides(piece.col, nextRow)) {
+      lockPiece();
+    } else {
+      piece.row = nextRow;
+    }
+    drawBoard();
+  }
+
+  function moveLeft() {
+    if (gameOver || !piece) return;
+    if (piece.col > 0 && !collides(piece.col - 1, piece.row)) {
+      piece.col--;
+      drawBoard();
+    }
+  }
+
+  function moveRight() {
+    if (gameOver || !piece) return;
+    if (piece.col < COLS - BLOCK_W && !collides(piece.col + 1, piece.row)) {
+      piece.col++;
+      drawBoard();
+    }
+  }
+
+  function showWin() {
+    levelDone = true;
+    incrementOathCount();
+    // Fade in continue button
+    const continueBtn = document.createElement('button');
+    continueBtn.className = 'ct-btn';
+    continueBtn.textContent = 'Continue';
+    continueBtn.style.cssText = 'opacity:0;transition:opacity 0.6s ease;margin-top:0.75rem;';
+    card.querySelector('.l4-inner').appendChild(continueBtn);
+    setTimeout(() => { continueBtn.style.opacity = '1'; }, 400);
+    continueBtn.addEventListener('click', () => showComplete(level));
+  }
+
+  // Controls
+  leftBtn.addEventListener('click', moveLeft);
+  rightBtn.addEventListener('click', moveRight);
+  leftBtn.addEventListener('touchstart', e => { e.preventDefault(); moveLeft(); }, { passive: false });
+  rightBtn.addEventListener('touchstart', e => { e.preventDefault(); moveRight(); }, { passive: false });
+
+  // Keyboard
+  const onKey = e => {
+    if (e.key === 'ArrowLeft')  moveLeft();
+    if (e.key === 'ArrowRight') moveRight();
+    if (e.key === 'ArrowDown')  stepDown();
+  };
+  window.addEventListener('keydown', onKey);
+
+  // Start
+  spawnPiece();
+  drawBoard();
+  fallTimer = setInterval(stepDown, FALL_SPEED);
 }
 
 // ═══════════════════════════════════════════════════════════════
