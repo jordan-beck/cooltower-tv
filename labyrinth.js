@@ -26,6 +26,24 @@ const LEVELS = [
     hintAfter: 3,
     hint: 'Hint: Christ is King',
   },
+  {
+    id: 3,
+    type: 'free-gift',
+    badge: 'Level III',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Reward Claimed',
+    completeSub: 'The Tower provides.',
+    headline: 'Great job!',
+    subline: "Thanks for your Oaths. You've earned a reward!",
+    buttonLabel: 'Claim Reward (Swear Oath)',
+    images: [
+      'assets/rewards/reward-1.jpg',
+      'assets/rewards/reward-2.jpg',
+      'assets/rewards/reward-3.jpg',
+      'assets/rewards/reward-4.jpg',
+      'assets/rewards/reward-5.jpg',
+    ],
+  },
 ];
 
 // ═══════════════════════════════════════════════════════════════
@@ -178,7 +196,6 @@ function loadLevel(level) {
     case 'moving-button': renderMovingButton(level); break;
     case 'type-answer':   renderTypeAnswer(level);   break;
     case 'free-gift':     renderFreeGift(level);     break;
-    case 'free-gift':     renderFreeGift(level);     break;
     default:
       arenaEl.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><p style="font-family:'Cinzel',serif;letter-spacing:0.2em;color:var(--parchment-dim);">Level ${level.id}</p></div>`;
   }
@@ -325,46 +342,6 @@ function renderTypeAnswer(level) {
   submit.addEventListener('click', attempt);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
   setTimeout(() => input.focus(), 100);
-}
-
-// ── free-gift ─────────────────────────────────────────────────
-function renderFreeGift(level) {
-  const card = document.createElement('div');
-  card.className = 'l3-card';
-  card.innerHTML = `
-    <div class="l3-inner">
-      <img class="l3-reward-img" id="l3-img" alt="Your reward" />
-      <h2 class="l3-headline">${level.headline}</h2>
-      <p class="l3-subline">${level.subline}</p>
-      <button class="ct-btn l3-claim">${level.buttonLabel}</button>
-    </div>`;
-  arenaEl.appendChild(card);
-
-  const img      = card.querySelector('#l3-img');
-  const claimBtn = card.querySelector('.l3-claim');
-
-  claimBtn.addEventListener('click', () => {
-    if (levelDone) return;
-    ensureAudio();
-    incrementOathCount();
-
-    // Pick a random image
-    const src = level.images[Math.floor(Math.random() * level.images.length)];
-    img.src = src;
-
-    // Reveal image
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        img.classList.add('revealed');
-      });
-    });
-
-    // Hide claim button, show complete after image fades in
-    claimBtn.style.display = 'none';
-    levelDone = true;
-
-    setTimeout(() => showComplete(level), 900);
-  });
 }
 
 // ── free-gift ─────────────────────────────────────────────────
