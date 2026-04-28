@@ -44,6 +44,14 @@ const LEVELS = [
       'assets/rewards/reward-5.jpg',
     ],
   },
+  {
+    id: 4,
+    type: 'reverse-tetris',
+    badge: 'Level IV',
+    footer: 'Fill The Tower',
+    completeTitle: 'The Tower Rises',
+    completeSub: 'Adjacenticity achieved.',
+  },
 ];
 
 // ═══════════════════════════════════════════════════════════════
@@ -395,8 +403,6 @@ function renderFreeGift(level) {
 function renderReverseTetris(level) {
   const COLS       = 8;
   const ROWS       = 16;
-  const BLOCK_W    = 1;   // columns wide
-  const BLOCK_H    = 2;   // rows tall
   const FALL_SPEED = 500; // ms per row drop
 
   const card = document.createElement('div');
@@ -406,15 +412,17 @@ function renderReverseTetris(level) {
       <canvas id="l4-canvas"></canvas>
       <div class="l4-controls">
         <button class="ct-btn l4-left">&#8592;</button>
+        <button class="ct-btn l4-rotate">&#8635;</button>
         <button class="ct-btn l4-right">&#8594;</button>
       </div>
     </div>`;
   arenaEl.appendChild(card);
 
-  const canvas  = card.querySelector('#l4-canvas');
-  const ctx     = canvas.getContext('2d');
-  const leftBtn = card.querySelector('.l4-left');
-  const rightBtn= card.querySelector('.l4-right');
+  const canvas     = card.querySelector('#l4-canvas');
+  const ctx        = canvas.getContext('2d');
+  const leftBtn    = card.querySelector('.l4-left');
+  const rightBtn   = card.querySelector('.l4-right');
+  const rotateBtn  = card.querySelector('.l4-rotate');
 
   // Size canvas to fit arena
   const arenaH = arenaEl.offsetHeight;
@@ -427,10 +435,13 @@ function renderReverseTetris(level) {
   // Board — 0 = empty, 1 = filled
   const board = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 
-  // Current falling piece
-  let piece = null;
+  // Current falling piece — rotated=false: 1 wide × 2 tall, rotated=true: 2 wide × 1 tall
+  let piece    = null;
   let fallTimer = null;
   let gameOver  = false;
+
+  function pieceW() { return piece.rotated ? 2 : 1; }
+  function pieceH() { return piece.rotated ? 1 : 2; }
 
   const TORCH     = '#c87a18';
   const TORCH_DIM = '#8a5010';
@@ -438,12 +449,12 @@ function renderReverseTetris(level) {
   const BORDER    = 'rgba(200,122,24,0.2)';
 
   function spawnPiece() {
-    const col = Math.floor(Math.random() * (COLS - BLOCK_W + 1));
-    piece = { col, row: -BLOCK_H };
+    const w = 1; // default portrait
+    const col = Math.floor(Math.random() * (COLS - w + 1));
+    piece = { col, row: -2, rotated: false };
   }
 
   function drawBoard() {
-    // Background
     ctx.fillStyle = STONE;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -451,16 +462,10 @@ function renderReverseTetris(level) {
     ctx.strokeStyle = 'rgba(200,122,24,0.06)';
     ctx.lineWidth = 0.5;
     for (let r = 0; r <= ROWS; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * cellH);
-      ctx.lineTo(canvas.width, r * cellH);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, r * cellH); ctx.lineTo(canvas.width, r * cellH); ctx.stroke();
     }
     for (let c = 0; c <= COLS; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * cellW, 0);
-      ctx.lineTo(c * cellW, canvas.height);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(c * cellW, 0); ctx.lineTo(c * cellW, canvas.height); ctx.stroke();
     }
 
     // Placed blocks
@@ -469,8 +474,7 @@ function renderReverseTetris(level) {
         if (board[r][c]) {
           ctx.fillStyle = TORCH_DIM;
           ctx.fillRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
-          ctx.strokeStyle = TORCH;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = TORCH; ctx.lineWidth = 1;
           ctx.strokeRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
         }
       }
@@ -478,39 +482,58 @@ function renderReverseTetris(level) {
 
     // Falling piece
     if (piece) {
-      for (let r = 0; r < BLOCK_H; r++) {
-        const pr = piece.row + r;
-        if (pr < 0) continue;
-        ctx.fillStyle = TORCH;
-        ctx.fillRect(piece.col * cellW + 1, pr * cellH + 1, cellW - 2, cellH - 2);
-        ctx.strokeStyle = '#e8a030';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(piece.col * cellW + 1, pr * cellH + 1, cellW - 2, cellH - 2);
+      const pw = pieceW(), ph = pieceH();
+      for (let r = 0; r < ph; r++) {
+        for (let c = 0; c < pw; c++) {
+          const pr = piece.row + r;
+          if (pr < 0) continue;
+          ctx.fillStyle = TORCH;
+          ctx.fillRect((piece.col + c) * cellW + 1, pr * cellH + 1, cellW - 2, cellH - 2);
+          ctx.strokeStyle = '#e8a030'; ctx.lineWidth = 1;
+          ctx.strokeRect((piece.col + c) * cellW + 1, pr * cellH + 1, cellW - 2, cellH - 2);
+        }
       }
     }
 
     // Border
-    ctx.strokeStyle = BORDER;
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = BORDER; ctx.lineWidth = 1;
     ctx.strokeRect(0, 0, canvas.width, canvas.height);
   }
 
-  function collides(col, row) {
-    for (let r = 0; r < BLOCK_H; r++) {
-      const pr = row + r;
-      if (pr >= ROWS) return true;
-      if (pr >= 0 && col >= 0 && col < COLS && board[pr][col]) return true;
+  function collides(col, row, rotated) {
+    const pw = rotated ? 2 : 1;
+    const ph = rotated ? 1 : 2;
+    for (let r = 0; r < ph; r++) {
+      for (let c = 0; c < pw; c++) {
+        const pr = row + r;
+        const pc = col + c;
+        if (pr >= ROWS) return true;
+        if (pc < 0 || pc >= COLS) return true;
+        if (pr >= 0 && board[pr][pc]) return true;
+      }
     }
     return false;
   }
 
   function lockPiece() {
-    for (let r = 0; r < BLOCK_H; r++) {
-      const pr = piece.row + r;
-      if (pr >= 0 && pr < ROWS) board[pr][piece.col] = 1;
+    const pw = pieceW(), ph = pieceH();
+    for (let r = 0; r < ph; r++) {
+      for (let c = 0; c < pw; c++) {
+        const pr = piece.row + r;
+        const pc = piece.col + c;
+        if (pr >= 0 && pr < ROWS && pc >= 0 && pc < COLS) board[pr][pc] = 1;
+      }
     }
-    // Check if topped out — any block in row 0
+    // Check topped out
     if (board[0].some(c => c === 1)) {
+      gameOver = true;
+      clearInterval(fallTimer);
+      drawBoard();
+      showWin();
+      return;
+    }
+    spawnPiece();
+  }    if (board[0].some(c => c === 1)) {
       gameOver = true;
       clearInterval(fallTimer);
       drawBoard();
@@ -523,7 +546,7 @@ function renderReverseTetris(level) {
   function stepDown() {
     if (gameOver) return;
     const nextRow = piece.row + 1;
-    if (collides(piece.col, nextRow)) {
+    if (collides(piece.col, nextRow, piece.rotated)) {
       lockPiece();
     } else {
       piece.row = nextRow;
@@ -533,7 +556,7 @@ function renderReverseTetris(level) {
 
   function moveLeft() {
     if (gameOver || !piece) return;
-    if (piece.col > 0 && !collides(piece.col - 1, piece.row)) {
+    if (!collides(piece.col - 1, piece.row, piece.rotated)) {
       piece.col--;
       drawBoard();
     }
@@ -541,8 +564,21 @@ function renderReverseTetris(level) {
 
   function moveRight() {
     if (gameOver || !piece) return;
-    if (piece.col < COLS - BLOCK_W && !collides(piece.col + 1, piece.row)) {
+    if (!collides(piece.col + 1, piece.row, piece.rotated)) {
       piece.col++;
+      drawBoard();
+    }
+  }
+
+  function rotatePiece() {
+    if (gameOver || !piece) return;
+    const newRotated = !piece.rotated;
+    // Clamp col so rotated piece doesn't go out of bounds
+    const newW = newRotated ? 2 : 1;
+    const clampedCol = Math.min(piece.col, COLS - newW);
+    if (!collides(clampedCol, piece.row, newRotated)) {
+      piece.rotated = newRotated;
+      piece.col = clampedCol;
       drawBoard();
     }
   }
@@ -563,14 +599,16 @@ function renderReverseTetris(level) {
   // Controls
   leftBtn.addEventListener('click', moveLeft);
   rightBtn.addEventListener('click', moveRight);
-  leftBtn.addEventListener('touchstart', e => { e.preventDefault(); moveLeft(); }, { passive: false });
-  rightBtn.addEventListener('touchstart', e => { e.preventDefault(); moveRight(); }, { passive: false });
+  rotateBtn.addEventListener('click', rotatePiece);
+  leftBtn.addEventListener('touchstart',   e => { e.preventDefault(); moveLeft(); },    { passive: false });
+  rightBtn.addEventListener('touchstart',  e => { e.preventDefault(); moveRight(); },   { passive: false });
+  rotateBtn.addEventListener('touchstart', e => { e.preventDefault(); rotatePiece(); }, { passive: false });
 
-  // Keyboard
   const onKey = e => {
     if (e.key === 'ArrowLeft')  moveLeft();
     if (e.key === 'ArrowRight') moveRight();
     if (e.key === 'ArrowDown')  stepDown();
+    if (e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); rotatePiece(); }
   };
   window.addEventListener('keydown', onKey);
 
