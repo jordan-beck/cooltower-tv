@@ -360,6 +360,18 @@ function renderFreeGift(level) {
   const img      = card.querySelector('#l3-img');
   const claimBtn = card.querySelector('.l3-claim');
 
+  // Continue button — hidden until image reveals
+  const continueBtn = document.createElement('button');
+  continueBtn.className = 'ct-btn l3-continue';
+  continueBtn.textContent = 'Continue';
+  continueBtn.style.cssText = 'opacity:0;transition:opacity 0.6s ease;margin-top:0.5rem;';
+  card.querySelector('.l3-inner').appendChild(continueBtn);
+
+  continueBtn.addEventListener('click', () => {
+    if (!levelDone) return;
+    showComplete(level);
+  });
+
   claimBtn.addEventListener('click', () => {
     if (levelDone) return;
     ensureAudio();
@@ -373,7 +385,8 @@ function renderFreeGift(level) {
     });
     claimBtn.style.display = 'none';
     levelDone = true;
-    setTimeout(() => showComplete(level), 900);
+    // Fade in continue button after image has revealed
+    setTimeout(() => { continueBtn.style.opacity = '1'; }, 700);
   });
 }
 
