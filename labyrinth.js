@@ -178,6 +178,7 @@ function loadLevel(level) {
     case 'moving-button': renderMovingButton(level); break;
     case 'type-answer':   renderTypeAnswer(level);   break;
     case 'free-gift':     renderFreeGift(level);     break;
+    case 'free-gift':     renderFreeGift(level);     break;
     default:
       arenaEl.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><p style="font-family:'Cinzel',serif;letter-spacing:0.2em;color:var(--parchment-dim);">Level ${level.id}</p></div>`;
   }
@@ -362,6 +363,39 @@ function renderFreeGift(level) {
     claimBtn.style.display = 'none';
     levelDone = true;
 
+    setTimeout(() => showComplete(level), 900);
+  });
+}
+
+// ── free-gift ─────────────────────────────────────────────────
+function renderFreeGift(level) {
+  const card = document.createElement('div');
+  card.className = 'l3-card';
+  card.innerHTML = `
+    <div class="l3-inner">
+      <img class="l3-reward-img" id="l3-img" alt="Your reward" />
+      <h2 class="l3-headline">${level.headline}</h2>
+      <p class="l3-subline">${level.subline}</p>
+      <button class="ct-btn l3-claim">${level.buttonLabel}</button>
+    </div>`;
+  arenaEl.appendChild(card);
+
+  const img      = card.querySelector('#l3-img');
+  const claimBtn = card.querySelector('.l3-claim');
+
+  claimBtn.addEventListener('click', () => {
+    if (levelDone) return;
+    ensureAudio();
+    incrementOathCount();
+    const src = level.images[Math.floor(Math.random() * level.images.length)];
+    img.src = src;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        img.classList.add('revealed');
+      });
+    });
+    claimBtn.style.display = 'none';
+    levelDone = true;
     setTimeout(() => showComplete(level), 900);
   });
 }
