@@ -533,14 +533,6 @@ function renderReverseTetris(level) {
       return;
     }
     spawnPiece();
-  }    if (board[0].some(c => c === 1)) {
-      gameOver = true;
-      clearInterval(fallTimer);
-      drawBoard();
-      showWin();
-      return;
-    }
-    spawnPiece();
   }
 
   function stepDown() {
