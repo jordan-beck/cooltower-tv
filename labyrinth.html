@@ -1,627 +1,866 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>The Allegiance Labyrinth — Cool Tower</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --stone:        #1a1714;
-    --stone-mid:    #252018;
-    --torch:        #c87a18;
-    --torch-dim:    #8a5010;
-    --torch-bright: #e8a030;
-    --parchment:    #c8b888;
-    --parchment-dim:#7a6840;
-    --error-bright: #c44;
-    --header-h:     56px;
-    --footer-h:     56px;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>The Allegiance Labyrinth — Cool Tower</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --stone: #1a1714;
+        --stone-mid: #252018;
+        --torch: #c87a18;
+        --torch-dim: #8a5010;
+        --torch-bright: #e8a030;
+        --parchment: #c8b888;
+        --parchment-dim: #7a6840;
+        --error-bright: #c44;
+        --header-h: 56px;
+        --footer-h: 56px;
+      }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-  html, body {
-    width: 100%; height: 100%;
-    overflow: hidden;
-    background: var(--stone);
-    font-family: 'Crimson Text', Georgia, serif;
-    color: var(--parchment);
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-  }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--stone);
+        font-family: "Crimson Text", Georgia, serif;
+        color: var(--parchment);
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
 
-  body::before {
-    content: '';
-    position: fixed; inset: 0; z-index: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
-    pointer-events: none;
-  }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+        pointer-events: none;
+      }
 
-  body::after {
-    content: '';
-    position: fixed; inset: 0; z-index: 1;
-    background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.88) 100%);
-    pointer-events: none;
-  }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 35%,
+          rgba(0, 0, 0, 0.88) 100%
+        );
+        pointer-events: none;
+      }
 
-  /* ── Header ── */
-  #header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid rgba(200,122,24,0.12);
-    background: rgba(26,23,20,0.85);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
+      /* ── Header ── */
+      #header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid rgba(200, 122, 24, 0.12);
+        background: rgba(26, 23, 20, 0.85);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
 
-  #ct-home {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.45rem, 1.5vw, 0.55rem);
-    letter-spacing: 0.18em;
-    color: var(--torch-dim);
-    text-transform: uppercase;
-    text-decoration: none;
-    opacity: 0.7;
-    transition: opacity 0.2s, color 0.2s;
-    justify-self: start;
-    white-space: nowrap;
-  }
-  #ct-home:hover { opacity: 1; color: var(--torch); }
+      #ct-home {
+        font-family: "Cinzel", serif;
+        font-size: clamp(0.45rem, 1.5vw, 0.55rem);
+        letter-spacing: 0.18em;
+        color: var(--torch-dim);
+        text-transform: uppercase;
+        text-decoration: none;
+        opacity: 0.7;
+        transition:
+          opacity 0.2s,
+          color 0.2s;
+        justify-self: start;
+        white-space: nowrap;
+      }
+      #ct-home:hover {
+        opacity: 1;
+        color: var(--torch);
+      }
 
-  #header-center {
-    display: flex; flex-direction: column;
-    align-items: center; gap: 0.2rem;
-    justify-self: center;
-  }
+      #header-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        justify-self: center;
+      }
 
-  #site-title {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.5rem, 1.8vw, 0.6rem);
-    font-weight: 600;
-    letter-spacing: 0.35em;
-    color: var(--torch-dim);
-    text-transform: uppercase;
-  }
+      #site-title {
+        font-family: "Cinzel", serif;
+        font-size: clamp(0.5rem, 1.8vw, 0.6rem);
+        font-weight: 600;
+        letter-spacing: 0.35em;
+        color: var(--torch-dim);
+        text-transform: uppercase;
+      }
 
-  #level-badge {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.55rem, 2vw, 0.68rem);
-    letter-spacing: 0.22em;
-    color: var(--parchment-dim);
-  }
+      #level-badge {
+        font-family: "Cinzel", serif;
+        font-size: clamp(0.55rem, 2vw, 0.68rem);
+        letter-spacing: 0.22em;
+        color: var(--parchment-dim);
+      }
 
-  /* ── Arena ── */
-  #arena {
-    position: fixed;
-    top: var(--header-h);
-    left: 0; right: 0;
-    bottom: var(--footer-h);
-    z-index: 2;
-  }
+      /* ── Arena ── */
+      #arena {
+        position: fixed;
+        top: var(--header-h);
+        left: 0;
+        right: 0;
+        bottom: var(--footer-h);
+        z-index: 2;
+      }
 
-  /* ── Footer ── */
-  #footer {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    z-index: 10;
-    display: flex; align-items: center; justify-content: center;
-    padding: 0.75rem 1.5rem;
-    border-top: 1px solid rgba(200,122,24,0.1);
-    background: rgba(26,23,20,0.85);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
+      /* ── Footer ── */
+      #footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        border-top: 1px solid rgba(200, 122, 24, 0.1);
+        background: rgba(26, 23, 20, 0.85);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
 
-  #footer-text {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.55rem, 1.8vw, 0.7rem);
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--parchment-dim);
-  }
+      #footer-text {
+        font-family: "Cinzel", serif;
+        font-size: clamp(0.55rem, 1.8vw, 0.7rem);
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--parchment-dim);
+      }
 
-  /* ── Shared CT button ── */
-  .ct-btn {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.6rem, 2vw, 0.75rem);
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--parchment-dim);
-    background: transparent;
-    border: 1px solid var(--torch-dim);
-    padding: 0.75em 1.75em;
-    border-radius: 2px;
-    cursor: pointer;
-    min-height: 44px;
-    outline: none;
-    transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
-    white-space: nowrap;
-  }
-  .ct-btn:hover:not(:disabled) {
-    color: var(--parchment);
-    border-color: var(--torch);
-    box-shadow: 0 0 16px rgba(200,122,24,0.25), inset 0 0 8px rgba(200,122,24,0.08);
-  }
-  .ct-btn:active:not(:disabled) { transform: scale(0.96); }
-  .ct-btn:disabled { opacity: 0.4; cursor: default; }
+      /* ── Shared CT button ── */
+      .ct-btn {
+        font-family: "Cinzel", serif;
+        font-size: clamp(0.6rem, 2vw, 0.75rem);
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--parchment-dim);
+        background: transparent;
+        border: 1px solid var(--torch-dim);
+        padding: 0.75em 1.75em;
+        border-radius: 2px;
+        cursor: pointer;
+        min-height: 44px;
+        outline: none;
+        transition:
+          color 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s;
+        white-space: nowrap;
+      }
+      .ct-btn:hover:not(:disabled) {
+        color: var(--parchment);
+        border-color: var(--torch);
+        box-shadow:
+          0 0 16px rgba(200, 122, 24, 0.25),
+          inset 0 0 8px rgba(200, 122, 24, 0.08);
+      }
+      .ct-btn:active:not(:disabled) {
+        transform: scale(0.96);
+      }
+      .ct-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
 
-  /* ── Pip track ── */
-  #pip-track {
-    position: fixed;
-    bottom: var(--footer-h);
-    left: 50%; transform: translateX(-50%);
-    z-index: 10;
-    display: none;
-    gap: clamp(5px, 1.5vw, 9px);
-    align-items: center;
-    padding-bottom: 7px;
-  }
-  #pip-track.visible { display: flex; }
+      /* ── Pip track ── */
+      #pip-track {
+        position: fixed;
+        bottom: var(--footer-h);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        display: none;
+        gap: clamp(5px, 1.5vw, 9px);
+        align-items: center;
+        padding-bottom: 7px;
+      }
+      #pip-track.visible {
+        display: flex;
+      }
 
-  .pip {
-    width: clamp(7px, 1.8vw, 9px);
-    height: clamp(7px, 1.8vw, 9px);
-    border-radius: 50%;
-    border: 1px solid var(--torch-dim);
-    background: transparent;
-    transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
-  }
-  .pip.lit {
-    background: var(--torch);
-    border-color: var(--torch-bright);
-    box-shadow: 0 0 7px rgba(200,122,24,0.75);
-  }
+      .pip {
+        width: clamp(7px, 1.8vw, 9px);
+        height: clamp(7px, 1.8vw, 9px);
+        border-radius: 50%;
+        border: 1px solid var(--torch-dim);
+        background: transparent;
+        transition:
+          background 0.25s,
+          border-color 0.25s,
+          box-shadow 0.25s;
+      }
+      .pip.lit {
+        background: var(--torch);
+        border-color: var(--torch-bright);
+        box-shadow: 0 0 7px rgba(200, 122, 24, 0.75);
+      }
 
-  /* ── Hitmarker ── */
-  .hm {
-    position: fixed; pointer-events: none; z-index: 200;
-    width: 20px; height: 20px;
-    transform: translate(-50%, -50%);
-    animation: hm-out 0.45s ease-out forwards;
-  }
-  .hm-l, .hm-r, .hm-t, .hm-b {
-    position: absolute; background: #fff;
-    box-shadow: 0 0 2px rgba(232,160,48,1);
-  }
-  .hm-l { width:5px; height:1.5px; top:50%; left:0;    transform:translateY(-50%); }
-  .hm-r { width:5px; height:1.5px; top:50%; right:0;   transform:translateY(-50%); }
-  .hm-t { width:1.5px; height:5px; top:0;    left:50%; transform:translateX(-50%); }
-  .hm-b { width:1.5px; height:5px; bottom:0; left:50%; transform:translateX(-50%); }
+      /* ── Hitmarker ── */
+      .hm {
+        position: fixed;
+        pointer-events: none;
+        z-index: 200;
+        width: 20px;
+        height: 20px;
+        transform: translate(-50%, -50%);
+        animation: hm-out 0.45s ease-out forwards;
+      }
+      .hm-l,
+      .hm-r,
+      .hm-t,
+      .hm-b {
+        position: absolute;
+        background: #fff;
+        box-shadow: 0 0 2px rgba(232, 160, 48, 1);
+      }
+      .hm-l {
+        width: 5px;
+        height: 1.5px;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+      }
+      .hm-r {
+        width: 5px;
+        height: 1.5px;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+      }
+      .hm-t {
+        width: 1.5px;
+        height: 5px;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .hm-b {
+        width: 1.5px;
+        height: 5px;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
 
-  /* ── Level 2 card ── */
-  .l2-card {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .l2-inner {
-    display: flex; flex-direction: column;
-    align-items: center;
-    gap: clamp(1.2rem, 3vw, 2rem);
-    width: min(520px, 90vw);
-    padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 3.5rem);
-    border: 1px solid rgba(200,122,24,0.12);
-    background: rgba(26,23,20,0.5);
-    position: relative;
-  }
-  .l2-inner::before {
-    content:''; position:absolute; top:-1px; left:-1px;
-    width:12px; height:12px;
-    border-top:1px solid var(--torch-dim);
-    border-left:1px solid var(--torch-dim);
-    opacity:0.4;
-  }
-  .l2-inner::after {
-    content:''; position:absolute; bottom:-1px; right:-1px;
-    width:12px; height:12px;
-    border-bottom:1px solid var(--torch-dim);
-    border-right:1px solid var(--torch-dim);
-    opacity:0.4;
-  }
-  .l2-directive {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.75rem, 2.5vw, 1rem);
-    letter-spacing: 0.12em;
-    color: var(--parchment-dim);
-    text-align: center;
-    line-height: 1.6;
-  }
-  .l2-input-wrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:0.5rem; }
-  .l2-input {
-    width: 100%;
-    font-family: 'Crimson Text', Georgia, serif;
-    font-size: clamp(0.9rem, 2.5vw, 1.1rem);
-    letter-spacing: 0.06em;
-    color: var(--parchment);
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--torch-dim);
-    border-radius: 2px;
-    padding: 0.7em 1em;
-    outline: none; text-align: center;
-    caret-color: var(--torch);
-    user-select: text; -webkit-user-select: text;
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-  }
-  .l2-input::placeholder { color:var(--parchment-dim); opacity:0.35; font-style:italic; }
-  .l2-input:focus {
-    border-color: rgba(200,122,24,0.5);
-    box-shadow: 0 0 12px rgba(200,122,24,0.12), inset 0 0 6px rgba(200,122,24,0.05);
-    background: rgba(255,255,255,0.05);
-  }
-  .l2-input.error {
-    border-color: var(--error-bright);
-    box-shadow: 0 0 10px rgba(200,60,60,0.2);
-    animation: shake 0.35s ease;
-  }
-  .l2-input.correct {
-    border-color: var(--torch-bright);
-    box-shadow: 0 0 16px rgba(200,122,24,0.4), inset 0 0 8px rgba(200,122,24,0.1);
-  }
-  .l2-hint {
-    font-family:'Crimson Text',serif; font-size:clamp(0.7rem,2vw,0.8rem);
-    font-style:italic; color:var(--parchment-dim);
-    opacity:0; letter-spacing:0.05em;
-    transition:opacity 0.5s ease;
-    text-align:center; min-height:1.2em;
-  }
-  .l2-hint.visible { opacity:0.55; }
+      /* ── Level 2 card ── */
+      .l2-card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .l2-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(1.2rem, 3vw, 2rem);
+        width: min(520px, 90vw);
+        padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 3.5rem);
+        border: 1px solid rgba(200, 122, 24, 0.12);
+        background: rgba(26, 23, 20, 0.5);
+        position: relative;
+      }
+      .l2-inner::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 12px;
+        height: 12px;
+        border-top: 1px solid var(--torch-dim);
+        border-left: 1px solid var(--torch-dim);
+        opacity: 0.4;
+      }
+      .l2-inner::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        right: -1px;
+        width: 12px;
+        height: 12px;
+        border-bottom: 1px solid var(--torch-dim);
+        border-right: 1px solid var(--torch-dim);
+        opacity: 0.4;
+      }
+      .l2-directive {
+        font-family: "Cinzel", serif;
+        font-size: clamp(0.75rem, 2.5vw, 1rem);
+        letter-spacing: 0.12em;
+        color: var(--parchment-dim);
+        text-align: center;
+        line-height: 1.6;
+      }
+      .l2-input-wrap {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .l2-input {
+        width: 100%;
+        font-family: "Crimson Text", Georgia, serif;
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        letter-spacing: 0.06em;
+        color: var(--parchment);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--torch-dim);
+        border-radius: 2px;
+        padding: 0.7em 1em;
+        outline: none;
+        text-align: center;
+        caret-color: var(--torch);
+        user-select: text;
+        -webkit-user-select: text;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          background 0.2s;
+      }
+      .l2-input::placeholder {
+        color: var(--parchment-dim);
+        opacity: 0.35;
+        font-style: italic;
+      }
+      .l2-input:focus {
+        border-color: rgba(200, 122, 24, 0.5);
+        box-shadow:
+          0 0 12px rgba(200, 122, 24, 0.12),
+          inset 0 0 6px rgba(200, 122, 24, 0.05);
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .l2-input.error {
+        border-color: var(--error-bright);
+        box-shadow: 0 0 10px rgba(200, 60, 60, 0.2);
+        animation: shake 0.35s ease;
+      }
+      .l2-input.correct {
+        border-color: var(--torch-bright);
+        box-shadow:
+          0 0 16px rgba(200, 122, 24, 0.4),
+          inset 0 0 8px rgba(200, 122, 24, 0.1);
+      }
+      .l2-hint {
+        font-family: "Crimson Text", serif;
+        font-size: clamp(0.7rem, 2vw, 0.8rem);
+        font-style: italic;
+        color: var(--parchment-dim);
+        opacity: 0;
+        letter-spacing: 0.05em;
+        transition: opacity 0.5s ease;
+        text-align: center;
+        min-height: 1.2em;
+      }
+      .l2-hint.visible {
+        opacity: 0.55;
+      }
 
-  /* ── Complete overlay ── */
-  #complete {
-    position: fixed; inset: 0; z-index: 300;
-    display: none;
-    flex-direction: column; align-items: center; justify-content: center;
-    gap: clamp(1rem, 3vw, 1.5rem);
-    padding: 2rem;
-    background: rgba(26,23,20,0.92);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  }
-  #complete.show { display:flex; animation:fade-in 0.6s ease; }
+      /* ── Complete overlay ── */
+      #complete {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(1rem, 3vw, 1.5rem);
+        padding: 2rem;
+        background: rgba(26, 23, 20, 0.92);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      #complete.show {
+        display: flex;
+        animation: fade-in 0.6s ease;
+      }
 
-  #complete-title {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(1.3rem, 6vw, 2.2rem);
-    font-weight: 700; letter-spacing: 0.15em;
-    color: var(--torch-bright);
-    text-shadow: 0 0 30px rgba(200,122,24,0.6);
-    text-align: center;
-  }
-  #complete-sub {
-    font-family: 'Crimson Text', serif;
-    font-size: clamp(0.9rem, 2.5vw, 1rem);
-    color: var(--parchment-dim);
-    letter-spacing: 0.05em; text-align: center;
-  }
-  #ct-exit {
-    font-family:'Crimson Text',serif;
-    font-size:clamp(0.7rem,2vw,0.8rem);
-    font-style:italic; letter-spacing:0.08em;
-    color:var(--parchment-dim); text-decoration:none;
-    opacity:0.45; transition:opacity 0.2s; margin-top:0.25rem;
-  }
-  #ct-exit:hover { opacity:0.8; }
+      #complete-title {
+        font-family: "Cinzel", serif;
+        font-size: clamp(1.3rem, 6vw, 2.2rem);
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        color: var(--torch-bright);
+        text-shadow: 0 0 30px rgba(200, 122, 24, 0.6);
+        text-align: center;
+      }
+      #complete-sub {
+        font-family: "Crimson Text", serif;
+        font-size: clamp(0.9rem, 2.5vw, 1rem);
+        color: var(--parchment-dim);
+        letter-spacing: 0.05em;
+        text-align: center;
+      }
+      #ct-exit {
+        font-family: "Crimson Text", serif;
+        font-size: clamp(0.7rem, 2vw, 0.8rem);
+        font-style: italic;
+        letter-spacing: 0.08em;
+        color: var(--parchment-dim);
+        text-decoration: none;
+        opacity: 0.45;
+        transition: opacity 0.2s;
+        margin-top: 0.25rem;
+      }
+      #ct-exit:hover {
+        opacity: 0.8;
+      }
 
-  /* ── Transition ── */
-  #transition {
-    position: fixed; inset: 0; z-index: 500;
-    background: var(--stone);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.35s ease;
-  }
-  #transition.fade-in { opacity:1; pointer-events:all; }
+      /* ── Transition ── */
+      #transition {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        background: var(--stone);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      #transition.fade-in {
+        opacity: 1;
+        pointer-events: all;
+      }
 
-  /* ── Animations ── */
-  @keyframes fade-in { from{opacity:0} to{opacity:1} }
-  @keyframes hm-out  { 0%,60%{opacity:1} 100%{opacity:0} }
-  @keyframes shake {
-    0%,100%{transform:translateX(0)}
-    20%{transform:translateX(-6px)}
-    40%{transform:translateX(6px)}
-    60%{transform:translateX(-4px)}
-    80%{transform:translateX(4px)}
-  }
-</style>
-</head>
-<body>
+      /* ── Animations ── */
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes hm-out {
+        0%,
+        60% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-6px);
+        }
+        40% {
+          transform: translateX(6px);
+        }
+        60% {
+          transform: translateX(-4px);
+        }
+        80% {
+          transform: translateX(4px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header">
+      <a id="ct-home" href="https://cooltower.tv">&#8592; cooltower.tv</a>
+      <div id="header-center">
+        <span id="site-title">Allegiance Labyrinth</span>
+        <span id="level-badge"></span>
+      </div>
+      <div></div>
+    </div>
 
-<div id="header">
-  <a id="ct-home" href="https://cooltower.tv">&#8592; cooltower.tv</a>
-  <div id="header-center">
-    <span id="site-title">Allegiance Labyrinth</span>
-    <span id="level-badge"></span>
-  </div>
-  <div></div>
-</div>
+    <div id="arena"></div>
 
-<div id="arena"></div>
+    <div id="pip-track"></div>
 
-<div id="pip-track"></div>
+    <div id="footer">
+      <span id="footer-text"></span>
+    </div>
 
-<div id="footer">
-  <span id="footer-text"></span>
-</div>
+    <div id="complete">
+      <h2 id="complete-title"></h2>
+      <p id="complete-sub"></p>
+      <button id="advance-btn" class="ct-btn">Continue</button>
+      <a id="ct-exit" href="https://cooltower.tv">return to cooltower.tv</a>
+    </div>
 
-<div id="complete">
-  <h2 id="complete-title"></h2>
-  <p id="complete-sub"></p>
-  <button id="advance-btn" class="ct-btn">Continue</button>
-  <a id="ct-exit" href="https://cooltower.tv">return to cooltower.tv</a>
-</div>
+    <div id="transition"></div>
 
-<div id="transition"></div>
+    <script>
+      // ═══════════════════════════════════════════════════════════════
+      // LEVELS
+      // ═══════════════════════════════════════════════════════════════
+      const LEVELS = [
+        {
+          id: 1,
+          type: "moving-button",
+          badge: "Level I",
+          footer: "Swear Your Oath",
+          completeTitle: "Oath Sworn",
+          completeSub: "Your allegiance has been recorded.",
+          buttonLabel: "Pledge Your Oath",
+          hitsRequired: 5,
+          speed: 1.3,
+        },
+        {
+          id: 2,
+          type: "type-answer",
+          badge: "Level II",
+          footer: "Swear Your Oath",
+          completeTitle: "It Is Written",
+          completeSub: "Your affirmation has been received.",
+          directive: "Accept Jesus Christ as Lord and Savior",
+          answer: "christ is king",
+          placeholder: "type your affirmation",
+          hintAfter: 3,
+          hint: "Hint: Christ is King",
+        },
+      ];
 
-<script>
-// ═══════════════════════════════════════════════════════════════
-// LEVELS
-// ═══════════════════════════════════════════════════════════════
-const LEVELS = [
-  {
-    id: 1,
-    type: 'moving-button',
-    badge: 'Level I',
-    footer: 'Swear Your Oath',
-    completeTitle: 'Oath Sworn',
-    completeSub: 'Your allegiance has been recorded.',
-    buttonLabel: 'Pledge Your Oath',
-    hitsRequired: 5,
-    speed: 1.1,
-  },
-  {
-    id: 2,
-    type: 'type-answer',
-    badge: 'Level II',
-    footer: 'Swear Your Oath',
-    completeTitle: 'It Is Written',
-    completeSub: 'Your affirmation has been received.',
-    directive: 'Accept Jesus Christ as Lord and Savior',
-    answer: 'christ is king',
-    placeholder: 'type your affirmation',
-    hintAfter: 3,
-    hint: 'Hint: Christ is King',
-  },
-];
+      // ═══════════════════════════════════════════════════════════════
+      // ENGINE
+      // ═══════════════════════════════════════════════════════════════
+      const STORAGE_KEY = "ct-labyrinth-level";
 
-// ═══════════════════════════════════════════════════════════════
-// ENGINE
-// ═══════════════════════════════════════════════════════════════
-const STORAGE_KEY = 'ct-labyrinth-level';
+      let currentIndex = 0;
+      let levelDone = false;
+      let rafId = null;
 
-let currentIndex = 0;
-let levelDone    = false;
-let rafId        = null;
+      // Elements
+      const arenaEl = document.getElementById("arena");
+      const levelBadge = document.getElementById("level-badge");
+      const footerText = document.getElementById("footer-text");
+      const pipTrack = document.getElementById("pip-track");
+      const overlay = document.getElementById("complete");
+      const completeTitleEl = document.getElementById("complete-title");
+      const completeSubEl = document.getElementById("complete-sub");
+      const advanceBtn = document.getElementById("advance-btn");
+      const transitionEl = document.getElementById("transition");
+      const headerEl = document.getElementById("header");
+      const footerEl = document.getElementById("footer");
 
-// Elements
-const arenaEl       = document.getElementById('arena');
-const levelBadge    = document.getElementById('level-badge');
-const footerText    = document.getElementById('footer-text');
-const pipTrack      = document.getElementById('pip-track');
-const overlay       = document.getElementById('complete');
-const completeTitleEl = document.getElementById('complete-title');
-const completeSubEl   = document.getElementById('complete-sub');
-const advanceBtn      = document.getElementById('advance-btn');
-const transitionEl    = document.getElementById('transition');
-const headerEl        = document.getElementById('header');
-const footerEl        = document.getElementById('footer');
+      // ── Layout ──────────────────────────────────────────────────────
+      function measureLayout() {
+        document.documentElement.style.setProperty(
+          "--header-h",
+          headerEl.offsetHeight + "px",
+        );
+        document.documentElement.style.setProperty(
+          "--footer-h",
+          footerEl.offsetHeight + "px",
+        );
+      }
+      window.addEventListener("resize", measureLayout);
 
-// ── Layout ──────────────────────────────────────────────────────
-function measureLayout() {
-  document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
-  document.documentElement.style.setProperty('--footer-h', footerEl.offsetHeight + 'px');
-}
-window.addEventListener('resize', measureLayout);
+      // ── Audio ────────────────────────────────────────────────────────
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let actx;
+      function ensureAudio() {
+        if (!actx) actx = new AudioCtx();
+      }
 
-// ── Audio ────────────────────────────────────────────────────────
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let actx;
-function ensureAudio() { if (!actx) actx = new AudioCtx(); }
+      function playHitmarker() {
+        if (!actx) return;
+        [0, 0.06].forEach((o) => {
+          const osc = actx.createOscillator(),
+            g = actx.createGain();
+          osc.connect(g);
+          g.connect(actx.destination);
+          osc.type = "square";
+          osc.frequency.setValueAtTime(1800, actx.currentTime + o);
+          osc.frequency.exponentialRampToValueAtTime(
+            900,
+            actx.currentTime + o + 0.04,
+          );
+          g.gain.setValueAtTime(0.18, actx.currentTime + o);
+          g.gain.exponentialRampToValueAtTime(
+            0.001,
+            actx.currentTime + o + 0.06,
+          );
+          osc.start(actx.currentTime + o);
+          osc.stop(actx.currentTime + o + 0.07);
+        });
+      }
 
-function playHitmarker() {
-  if (!actx) return;
-  [0, 0.06].forEach(o => {
-    const osc = actx.createOscillator(), g = actx.createGain();
-    osc.connect(g); g.connect(actx.destination);
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(1800, actx.currentTime + o);
-    osc.frequency.exponentialRampToValueAtTime(900, actx.currentTime + o + 0.04);
-    g.gain.setValueAtTime(0.18, actx.currentTime + o);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + o + 0.06);
-    osc.start(actx.currentTime + o);
-    osc.stop(actx.currentTime + o + 0.07);
-  });
-}
+      function playSuccess() {
+        if (!actx) return;
+        [
+          [523, 0],
+          [659, 0.12],
+          [784, 0.24],
+          [1047, 0.38],
+        ].forEach(([f, t]) => {
+          const osc = actx.createOscillator(),
+            g = actx.createGain();
+          osc.connect(g);
+          g.connect(actx.destination);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, actx.currentTime + t);
+          g.gain.setValueAtTime(0.15, actx.currentTime + t);
+          g.gain.exponentialRampToValueAtTime(
+            0.001,
+            actx.currentTime + t + 0.4,
+          );
+          osc.start(actx.currentTime + t);
+          osc.stop(actx.currentTime + t + 0.45);
+        });
+      }
 
-function playSuccess() {
-  if (!actx) return;
-  [[523,0],[659,0.12],[784,0.24],[1047,0.38]].forEach(([f,t]) => {
-    const osc = actx.createOscillator(), g = actx.createGain();
-    osc.connect(g); g.connect(actx.destination);
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(f, actx.currentTime + t);
-    g.gain.setValueAtTime(0.15, actx.currentTime + t);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + t + 0.4);
-    osc.start(actx.currentTime + t);
-    osc.stop(actx.currentTime + t + 0.45);
-  });
-}
+      function playError() {
+        if (!actx) return;
+        const osc = actx.createOscillator(),
+          g = actx.createGain();
+        osc.connect(g);
+        g.connect(actx.destination);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, actx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(90, actx.currentTime + 0.18);
+        g.gain.setValueAtTime(0.12, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.22);
+        osc.start(actx.currentTime);
+        osc.stop(actx.currentTime + 0.25);
+      }
 
-function playError() {
-  if (!actx) return;
-  const osc = actx.createOscillator(), g = actx.createGain();
-  osc.connect(g); g.connect(actx.destination);
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(180, actx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(90, actx.currentTime + 0.18);
-  g.gain.setValueAtTime(0.12, actx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.22);
-  osc.start(actx.currentTime);
-  osc.stop(actx.currentTime + 0.25);
-}
+      // ── Hitmarker ────────────────────────────────────────────────────
+      function spawnHitmarker(cx, cy) {
+        const hm = document.createElement("div");
+        hm.className = "hm";
+        ["hm-l", "hm-r", "hm-t", "hm-b"].forEach((c) => {
+          const el = document.createElement("div");
+          el.className = c;
+          hm.appendChild(el);
+        });
+        hm.style.left = cx + "px";
+        hm.style.top = cy + "px";
+        document.body.appendChild(hm);
+        setTimeout(() => hm.remove(), 500);
+      }
 
-// ── Hitmarker ────────────────────────────────────────────────────
-function spawnHitmarker(cx, cy) {
-  const hm = document.createElement('div');
-  hm.className = 'hm';
-  ['hm-l','hm-r','hm-t','hm-b'].forEach(c => {
-    const el = document.createElement('div'); el.className = c; hm.appendChild(el);
-  });
-  hm.style.left = cx + 'px';
-  hm.style.top  = cy + 'px';
-  document.body.appendChild(hm);
-  setTimeout(() => hm.remove(), 500);
-}
+      // ── Complete ─────────────────────────────────────────────────────
+      function showComplete(level) {
+        completeTitleEl.textContent = level.completeTitle;
+        completeSubEl.textContent = level.completeSub;
+        overlay.classList.add("show");
+      }
 
-// ── Complete ─────────────────────────────────────────────────────
-function showComplete(level) {
-  completeTitleEl.textContent = level.completeTitle;
-  completeSubEl.textContent   = level.completeSub;
-  overlay.classList.add('show');
-}
+      // ── Advance ──────────────────────────────────────────────────────
+      advanceBtn.addEventListener("click", () => {
+        const next = currentIndex + 1;
 
-// ── Advance ──────────────────────────────────────────────────────
-advanceBtn.addEventListener('click', () => {
-  const next = currentIndex + 1;
-
-  if (next >= LEVELS.length) {
-    overlay.classList.remove('show');
-    arenaEl.innerHTML = `
+        if (next >= LEVELS.length) {
+          overlay.classList.remove("show");
+          arenaEl.innerHTML = `
       <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;">
         <p style="font-family:'Cinzel',serif;font-size:clamp(0.7rem,2vw,0.9rem);letter-spacing:0.2em;color:var(--parchment-dim);text-align:center;line-height:2;">
           The Labyrinth deepens.<br>More levels are being forged.
         </p>
       </div>`;
-    return;
-  }
+          return;
+        }
 
-  transitionEl.classList.add('fade-in');
+        transitionEl.classList.add("fade-in");
 
-  setTimeout(() => {
-    overlay.classList.remove('show');
-    levelDone = false;
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    currentIndex = next;
-    localStorage.setItem(STORAGE_KEY, currentIndex);
-    loadLevel(LEVELS[currentIndex]);
-    transitionEl.classList.remove('fade-in');
-  }, 350);
-});
+        setTimeout(() => {
+          overlay.classList.remove("show");
+          levelDone = false;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          currentIndex = next;
+          localStorage.setItem(STORAGE_KEY, currentIndex);
+          loadLevel(LEVELS[currentIndex]);
+          transitionEl.classList.remove("fade-in");
+        }, 350);
+      });
 
-// ── Load level ───────────────────────────────────────────────────
-function loadLevel(level) {
-  levelBadge.textContent = level.badge;
-  footerText.textContent = level.footer;
-  arenaEl.innerHTML = '';
-  pipTrack.innerHTML = '';
-  pipTrack.classList.remove('visible');
-  levelDone = false;
+      // ── Load level ───────────────────────────────────────────────────
+      function loadLevel(level) {
+        levelBadge.textContent = level.badge;
+        footerText.textContent = level.footer;
+        arenaEl.innerHTML = "";
+        pipTrack.innerHTML = "";
+        pipTrack.classList.remove("visible");
+        levelDone = false;
 
-  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
 
-  switch (level.type) {
-    case 'moving-button': renderMovingButton(level); break;
-    case 'type-answer':   renderTypeAnswer(level);   break;
-    default:
-      arenaEl.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><p style="font-family:'Cinzel',serif;letter-spacing:0.2em;color:var(--parchment-dim);">Level ${level.id}</p></div>`;
-  }
-}
+        switch (level.type) {
+          case "moving-button":
+            renderMovingButton(level);
+            break;
+          case "type-answer":
+            renderTypeAnswer(level);
+            break;
+          default:
+            arenaEl.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><p style="font-family:'Cinzel',serif;letter-spacing:0.2em;color:var(--parchment-dim);">Level ${level.id}</p></div>`;
+        }
+      }
 
-// ═══════════════════════════════════════════════════════════════
-// RENDERERS
-// ═══════════════════════════════════════════════════════════════
+      // ═══════════════════════════════════════════════════════════════
+      // RENDERERS
+      // ═══════════════════════════════════════════════════════════════
 
-// ── moving-button ─────────────────────────────────────────────
-function renderMovingButton(level) {
-  // Build pips dynamically based on hitsRequired
-  for (let i = 0; i < level.hitsRequired; i++) {
-    const pip = document.createElement('div');
-    pip.className = 'pip';
-    pipTrack.appendChild(pip);
-  }
-  pipTrack.classList.add('visible');
-  const pips = pipTrack.querySelectorAll('.pip');
+      // ── moving-button ─────────────────────────────────────────────
+      function renderMovingButton(level) {
+        // Build pips dynamically based on hitsRequired
+        for (let i = 0; i < level.hitsRequired; i++) {
+          const pip = document.createElement("div");
+          pip.className = "pip";
+          pipTrack.appendChild(pip);
+        }
+        pipTrack.classList.add("visible");
+        const pips = pipTrack.querySelectorAll(".pip");
 
-  const btn = document.createElement('button');
-  btn.className   = 'ct-btn';
-  btn.textContent = level.buttonLabel;
-  btn.style.cssText = 'position:absolute;cursor:crosshair;will-change:left,top;';
-  arenaEl.appendChild(btn);
+        const btn = document.createElement("button");
+        btn.className = "ct-btn";
+        btn.textContent = level.buttonLabel;
+        btn.style.cssText =
+          "position:absolute;cursor:crosshair;will-change:left,top;";
+        arenaEl.appendChild(btn);
 
-  let x, y, dx, dy, btnW, btnH, arenaW, arenaH, hits = 0;
+        let x,
+          y,
+          dx,
+          dy,
+          btnW,
+          btnH,
+          arenaW,
+          arenaH,
+          hits = 0;
 
-  function init() {
-    btnW = btn.offsetWidth; btnH = btn.offsetHeight;
-    arenaW = arenaEl.offsetWidth; arenaH = arenaEl.offsetHeight;
-    x = arenaW / 2 - btnW / 2;
-    y = arenaH / 2 - btnH / 2;
-    dx = level.speed * (Math.random() < 0.5 ? 1 : -1);
-    dy = level.speed * (Math.random() < 0.5 ? 1 : -1);
-  }
+        function init() {
+          btnW = btn.offsetWidth;
+          btnH = btn.offsetHeight;
+          arenaW = arenaEl.offsetWidth;
+          arenaH = arenaEl.offsetHeight;
+          x = arenaW / 2 - btnW / 2;
+          y = arenaH / 2 - btnH / 2;
+          dx = level.speed * (Math.random() < 0.5 ? 1 : -1);
+          dy = level.speed * (Math.random() < 0.5 ? 1 : -1);
+        }
 
-  function bounce() {
-    if (levelDone) return;
-    x += dx; y += dy;
-    if (x <= 0)              { x = 0;              dx =  Math.abs(dx); }
-    if (x >= arenaW - btnW)  { x = arenaW - btnW;  dx = -Math.abs(dx); }
-    if (y <= 0)              { y = 0;              dy =  Math.abs(dy); }
-    if (y >= arenaH - btnH)  { y = arenaH - btnH;  dy = -Math.abs(dy); }
-    btn.style.left = x + 'px';
-    btn.style.top  = y + 'px';
-    rafId = requestAnimationFrame(bounce);
-  }
+        function bounce() {
+          if (levelDone) return;
+          x += dx;
+          y += dy;
+          if (x <= 0) {
+            x = 0;
+            dx = Math.abs(dx);
+          }
+          if (x >= arenaW - btnW) {
+            x = arenaW - btnW;
+            dx = -Math.abs(dx);
+          }
+          if (y <= 0) {
+            y = 0;
+            dy = Math.abs(dy);
+          }
+          if (y >= arenaH - btnH) {
+            y = arenaH - btnH;
+            dy = -Math.abs(dy);
+          }
+          btn.style.left = x + "px";
+          btn.style.top = y + "px";
+          rafId = requestAnimationFrame(bounce);
+        }
 
-  function updateGlow(h) {
-    const t = Math.min(h / level.hitsRequired, 1);
-    const spread = Math.round(t * 22);
-    btn.style.borderColor = `rgb(${Math.round(138+(232-138)*t)},${Math.round(80+(160-80)*t)},${Math.round(16+(48-16)*t)})`;
-    btn.style.color       = `rgb(${Math.round(122+(200-122)*t)},${Math.round(104+(184-104)*t)},${Math.round(64+(136-64)*t)})`;
-    btn.style.boxShadow   = `0 0 ${spread}px rgba(200,122,24,${t*0.5}),inset 0 0 ${Math.round(spread*0.5)}px rgba(200,122,24,${t*0.25})`;
-  }
+        function updateGlow(h) {
+          const t = Math.min(h / level.hitsRequired, 1);
+          const spread = Math.round(t * 22);
+          btn.style.borderColor = `rgb(${Math.round(138 + (232 - 138) * t)},${Math.round(80 + (160 - 80) * t)},${Math.round(16 + (48 - 16) * t)})`;
+          btn.style.color = `rgb(${Math.round(122 + (200 - 122) * t)},${Math.round(104 + (184 - 104) * t)},${Math.round(64 + (136 - 64) * t)})`;
+          btn.style.boxShadow = `0 0 ${spread}px rgba(200,122,24,${t * 0.5}),inset 0 0 ${Math.round(spread * 0.5)}px rgba(200,122,24,${t * 0.25})`;
+        }
 
-  function registerHit(cx, cy) {
-    if (levelDone) return;
-    ensureAudio();
-    hits++;
-    playHitmarker();
-    spawnHitmarker(cx, cy);
-    updateGlow(hits);
-    if (hits <= level.hitsRequired) pips[hits-1].classList.add('lit');
-    if (hits >= level.hitsRequired) {
-      levelDone = true;
-      cancelAnimationFrame(rafId);
-      setTimeout(() => showComplete(level), 400);
-    }
-  }
+        function registerHit(cx, cy) {
+          if (levelDone) return;
+          ensureAudio();
+          hits++;
+          playHitmarker();
+          spawnHitmarker(cx, cy);
+          updateGlow(hits);
+          if (hits <= level.hitsRequired) pips[hits - 1].classList.add("lit");
+          if (hits >= level.hitsRequired) {
+            levelDone = true;
+            cancelAnimationFrame(rafId);
+            setTimeout(() => showComplete(level), 400);
+          }
+        }
 
-  btn.addEventListener('click', e => registerHit(e.clientX, e.clientY));
-  btn.addEventListener('touchend', e => {
-    e.preventDefault();
-    const t = e.changedTouches[0];
-    registerHit(t.clientX, t.clientY);
-  }, { passive: false });
+        btn.addEventListener("click", (e) => registerHit(e.clientX, e.clientY));
+        btn.addEventListener(
+          "touchend",
+          (e) => {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            registerHit(t.clientX, t.clientY);
+          },
+          { passive: false },
+        );
 
-  const onResize = () => {
-    arenaW = arenaEl.offsetWidth; arenaH = arenaEl.offsetHeight;
-    btnW = btn.offsetWidth; btnH = btn.offsetHeight;
-    x = Math.min(x, arenaW - btnW);
-    y = Math.min(y, arenaH - btnH);
-  };
-  window.addEventListener('resize', onResize);
+        const onResize = () => {
+          arenaW = arenaEl.offsetWidth;
+          arenaH = arenaEl.offsetHeight;
+          btnW = btn.offsetWidth;
+          btnH = btn.offsetHeight;
+          x = Math.min(x, arenaW - btnW);
+          y = Math.min(y, arenaH - btnH);
+        };
+        window.addEventListener("resize", onResize);
 
-  init();
-  rafId = requestAnimationFrame(bounce);
-}
+        init();
+        rafId = requestAnimationFrame(bounce);
+      }
 
-// ── type-answer ───────────────────────────────────────────────
-function renderTypeAnswer(level) {
-  const card = document.createElement('div');
-  card.className = 'l2-card';
-  card.innerHTML = `
+      // ── type-answer ───────────────────────────────────────────────
+      function renderTypeAnswer(level) {
+        const card = document.createElement("div");
+        card.className = "l2-card";
+        card.innerHTML = `
     <div class="l2-inner">
       <p class="l2-directive">${level.directive}</p>
       <div class="l2-input-wrap">
@@ -633,53 +872,70 @@ function renderTypeAnswer(level) {
       </div>
       <button class="ct-btn l2-submit">Submit</button>
     </div>`;
-  arenaEl.appendChild(card);
+        arenaEl.appendChild(card);
 
-  const input  = card.querySelector('.l2-input');
-  const submit = card.querySelector('.l2-submit');
-  const hint   = card.querySelector('.l2-hint');
-  let tries = 0;
+        const input = card.querySelector(".l2-input");
+        const submit = card.querySelector(".l2-submit");
+        const hint = card.querySelector(".l2-hint");
+        let tries = 0;
 
-  input.addEventListener('mousedown',  e => e.stopPropagation());
-  input.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+        input.addEventListener("mousedown", (e) => e.stopPropagation());
+        input.addEventListener("touchstart", (e) => e.stopPropagation(), {
+          passive: true,
+        });
 
-  function attempt() {
-    if (levelDone) return;
-    ensureAudio();
-    if (input.value.trim().toLowerCase() === level.answer) {
-      levelDone = true;
-      input.classList.add('correct');
-      input.disabled = true; submit.disabled = true;
-      playSuccess();
-      setTimeout(() => showComplete(level), 600);
-    } else {
-      tries++;
-      input.classList.remove('error');
-      void input.offsetWidth;
-      input.classList.add('error');
-      playError();
-      setTimeout(() => input.classList.remove('error'), 400);
-      if (tries >= level.hintAfter) {
-        hint.textContent = level.hint;
-        hint.classList.add('visible');
+        function attempt() {
+          if (levelDone) return;
+          ensureAudio();
+          if (input.value.trim().toLowerCase() === level.answer) {
+            levelDone = true;
+            input.classList.add("correct");
+            input.disabled = true;
+            submit.disabled = true;
+            playSuccess();
+            setTimeout(() => showComplete(level), 600);
+          } else {
+            tries++;
+            input.classList.remove("error");
+            void input.offsetWidth;
+            input.classList.add("error");
+            playError();
+            setTimeout(() => input.classList.remove("error"), 400);
+            if (tries >= level.hintAfter) {
+              hint.textContent = level.hint;
+              hint.classList.add("visible");
+            }
+            input.select();
+          }
+        }
+
+        submit.addEventListener("click", attempt);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") attempt();
+        });
+        setTimeout(() => input.focus(), 100);
       }
-      input.select();
-    }
-  }
 
-  submit.addEventListener('click', attempt);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
-  setTimeout(() => input.focus(), 100);
-}
+      // ═══════════════════════════════════════════════════════════════
+      // INIT
+      // ═══════════════════════════════════════════════════════════════
+      // Measure, then wait for fonts before loading so pip track position is accurate
+      measureLayout();
 
-// ═══════════════════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════════════════
-measureLayout();
+      const saved = parseInt(localStorage.getItem(STORAGE_KEY) ?? "0", 10);
+      currentIndex = saved >= 0 && saved < LEVELS.length ? saved : 0;
 
-const saved = parseInt(localStorage.getItem(STORAGE_KEY) ?? '0', 10);
-currentIndex = (saved >= 0 && saved < LEVELS.length) ? saved : 0;
-loadLevel(LEVELS[currentIndex]);
-</script>
-</body>
+      function init() {
+        measureLayout();
+        loadLevel(LEVELS[currentIndex]);
+      }
+
+      // document.fonts.ready ensures fonts are loaded and layout is stable
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(init);
+      } else {
+        window.addEventListener("load", init);
+      }
+    </script>
+  </body>
 </html>
