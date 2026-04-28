@@ -1,0 +1,388 @@
+// ═══════════════════════════════════════════════════════════════
+// LEVELS
+// ═══════════════════════════════════════════════════════════════
+const LEVELS = [
+  {
+    id: 1,
+    type: 'moving-button',
+    badge: 'Level I',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Oath Sworn',
+    completeSub: 'Your allegiance has been recorded.',
+    buttonLabel: 'Pledge Your Oath',
+    hitsRequired: 5,
+    speed: 1.3,
+  },
+  {
+    id: 2,
+    type: 'type-answer',
+    badge: 'Level II',
+    footer: 'Swear Your Oath',
+    completeTitle: 'It Is Written',
+    completeSub: 'Your affirmation has been received.',
+    directive: 'Accept Jesus Christ as Lord and Savior',
+    answer: 'christ is king',
+    placeholder: 'type your affirmation',
+    hintAfter: 3,
+    hint: 'Hint: Christ is King',
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════
+// ENGINE
+// ═══════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'ct-labyrinth-level';
+
+let currentIndex = 0;
+let levelDone    = false;
+let rafId        = null;
+
+// Elements
+const arenaEl       = document.getElementById('arena');
+const levelBadge    = document.getElementById('level-badge');
+const footerText    = document.getElementById('footer-text');
+const pipTrack      = document.getElementById('pip-track');
+const overlay       = document.getElementById('complete');
+const completeTitleEl = document.getElementById('complete-title');
+const completeSubEl   = document.getElementById('complete-sub');
+const advanceBtn      = document.getElementById('advance-btn');
+const transitionEl    = document.getElementById('transition');
+const headerEl        = document.getElementById('header');
+const footerEl        = document.getElementById('footer');
+
+// ── Layout ──────────────────────────────────────────────────────
+function measureLayout() {
+  document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
+  document.documentElement.style.setProperty('--footer-h', footerEl.offsetHeight + 'px');
+}
+window.addEventListener('resize', measureLayout);
+
+// ── Audio ────────────────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx;
+function ensureAudio() { if (!actx) actx = new AudioCtx(); }
+
+function playHitmarker() {
+  if (!actx) return;
+  [0, 0.06].forEach(o => {
+    const osc = actx.createOscillator(), g = actx.createGain();
+    osc.connect(g); g.connect(actx.destination);
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1800, actx.currentTime + o);
+    osc.frequency.exponentialRampToValueAtTime(900, actx.currentTime + o + 0.04);
+    g.gain.setValueAtTime(0.18, actx.currentTime + o);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + o + 0.06);
+    osc.start(actx.currentTime + o);
+    osc.stop(actx.currentTime + o + 0.07);
+  });
+}
+
+function playSuccess() {
+  if (!actx) return;
+  [[523,0],[659,0.12],[784,0.24],[1047,0.38]].forEach(([f,t]) => {
+    const osc = actx.createOscillator(), g = actx.createGain();
+    osc.connect(g); g.connect(actx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, actx.currentTime + t);
+    g.gain.setValueAtTime(0.15, actx.currentTime + t);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + t + 0.4);
+    osc.start(actx.currentTime + t);
+    osc.stop(actx.currentTime + t + 0.45);
+  });
+}
+
+function playError() {
+  if (!actx) return;
+  const osc = actx.createOscillator(), g = actx.createGain();
+  osc.connect(g); g.connect(actx.destination);
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(180, actx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(90, actx.currentTime + 0.18);
+  g.gain.setValueAtTime(0.12, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.22);
+  osc.start(actx.currentTime);
+  osc.stop(actx.currentTime + 0.25);
+}
+
+// ── Firebase oath counter ────────────────────────────────────────
+const PLEDGE_DB = 'https://cooltowertv-9a0a6-default-rtdb.firebaseio.com/pledges.json';
+
+function incrementOathCount() {
+  fetch(PLEDGE_DB, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ count: { '.sv': { increment: 1 } } }),
+  }).catch(() => {}); // fire and forget, fail silently
+}
+
+// ── Hitmarker ────────────────────────────────────────────────────
+function spawnHitmarker(cx, cy) {
+  const hm = document.createElement('div');
+  hm.className = 'hm';
+  ['hm-l','hm-r','hm-t','hm-b'].forEach(c => {
+    const el = document.createElement('div'); el.className = c; hm.appendChild(el);
+  });
+  hm.style.left = cx + 'px';
+  hm.style.top  = cy + 'px';
+  document.body.appendChild(hm);
+  setTimeout(() => hm.remove(), 500);
+}
+
+// ── Complete ─────────────────────────────────────────────────────
+function showComplete(level) {
+  completeTitleEl.textContent = level.completeTitle;
+  completeSubEl.textContent   = level.completeSub;
+  overlay.classList.add('show');
+}
+
+// ── Advance ──────────────────────────────────────────────────────
+advanceBtn.addEventListener('click', () => {
+  const next = currentIndex + 1;
+
+  if (next >= LEVELS.length) {
+    overlay.classList.remove('show');
+    arenaEl.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;">
+        <p style="font-family:'Cinzel',serif;font-size:clamp(0.7rem,2vw,0.9rem);letter-spacing:0.2em;color:var(--parchment-dim);text-align:center;line-height:2;">
+          The Labyrinth deepens.<br>More levels are being forged.
+        </p>
+      </div>`;
+    return;
+  }
+
+  transitionEl.classList.add('fade-in');
+
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    levelDone = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    currentIndex = next;
+    localStorage.setItem(STORAGE_KEY, currentIndex);
+    loadLevel(LEVELS[currentIndex]);
+    transitionEl.classList.remove('fade-in');
+  }, 350);
+});
+
+// ── Load level ───────────────────────────────────────────────────
+function loadLevel(level) {
+  levelBadge.textContent = level.badge;
+  footerText.textContent = level.footer;
+  arenaEl.innerHTML = '';
+  pipTrack.innerHTML = '';
+  pipTrack.classList.remove('visible');
+  levelDone = false;
+
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+
+  switch (level.type) {
+    case 'moving-button': renderMovingButton(level); break;
+    case 'type-answer':   renderTypeAnswer(level);   break;
+    case 'free-gift':     renderFreeGift(level);     break;
+    default:
+      arenaEl.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><p style="font-family:'Cinzel',serif;letter-spacing:0.2em;color:var(--parchment-dim);">Level ${level.id}</p></div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDERERS
+// ═══════════════════════════════════════════════════════════════
+
+// ── moving-button ─────────────────────────────────────────────
+function renderMovingButton(level) {
+  // Build pips dynamically based on hitsRequired
+  for (let i = 0; i < level.hitsRequired; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'pip';
+    pipTrack.appendChild(pip);
+  }
+  pipTrack.classList.add('visible');
+  const pips = pipTrack.querySelectorAll('.pip');
+
+  const btn = document.createElement('button');
+  btn.className   = 'ct-btn';
+  btn.textContent = level.buttonLabel;
+  btn.style.cssText = 'position:absolute;cursor:crosshair;will-change:left,top;';
+  arenaEl.appendChild(btn);
+
+  let x, y, dx, dy, btnW, btnH, arenaW, arenaH, hits = 0;
+
+  function init() {
+    btnW = btn.offsetWidth; btnH = btn.offsetHeight;
+    arenaW = arenaEl.offsetWidth; arenaH = arenaEl.offsetHeight;
+    x = arenaW / 2 - btnW / 2;
+    y = arenaH / 2 - btnH / 2;
+    dx = level.speed * (Math.random() < 0.5 ? 1 : -1);
+    dy = level.speed * (Math.random() < 0.5 ? 1 : -1);
+  }
+
+  function bounce() {
+    if (levelDone) return;
+    x += dx; y += dy;
+    if (x <= 0)              { x = 0;              dx =  Math.abs(dx); }
+    if (x >= arenaW - btnW)  { x = arenaW - btnW;  dx = -Math.abs(dx); }
+    if (y <= 0)              { y = 0;              dy =  Math.abs(dy); }
+    if (y >= arenaH - btnH)  { y = arenaH - btnH;  dy = -Math.abs(dy); }
+    btn.style.left = x + 'px';
+    btn.style.top  = y + 'px';
+    rafId = requestAnimationFrame(bounce);
+  }
+
+  function updateGlow(h) {
+    const t = Math.min(h / level.hitsRequired, 1);
+    const spread = Math.round(t * 22);
+    btn.style.borderColor = `rgb(${Math.round(138+(232-138)*t)},${Math.round(80+(160-80)*t)},${Math.round(16+(48-16)*t)})`;
+    btn.style.color       = `rgb(${Math.round(122+(200-122)*t)},${Math.round(104+(184-104)*t)},${Math.round(64+(136-64)*t)})`;
+    btn.style.boxShadow   = `0 0 ${spread}px rgba(200,122,24,${t*0.5}),inset 0 0 ${Math.round(spread*0.5)}px rgba(200,122,24,${t*0.25})`;
+  }
+
+  function registerHit(cx, cy) {
+    if (levelDone) return;
+    ensureAudio();
+    hits++;
+    playHitmarker();
+    spawnHitmarker(cx, cy);
+    incrementOathCount();
+    updateGlow(hits);
+    if (hits <= level.hitsRequired) pips[hits-1].classList.add('lit');
+    if (hits >= level.hitsRequired) {
+      levelDone = true;
+      cancelAnimationFrame(rafId);
+      setTimeout(() => showComplete(level), 400);
+    }
+  }
+
+  btn.addEventListener('click', e => registerHit(e.clientX, e.clientY));
+  btn.addEventListener('touchend', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    registerHit(t.clientX, t.clientY);
+  }, { passive: false });
+
+  const onResize = () => {
+    arenaW = arenaEl.offsetWidth; arenaH = arenaEl.offsetHeight;
+    btnW = btn.offsetWidth; btnH = btn.offsetHeight;
+    x = Math.min(x, arenaW - btnW);
+    y = Math.min(y, arenaH - btnH);
+  };
+  window.addEventListener('resize', onResize);
+
+  init();
+  rafId = requestAnimationFrame(bounce);
+}
+
+// ── type-answer ───────────────────────────────────────────────
+function renderTypeAnswer(level) {
+  const card = document.createElement('div');
+  card.className = 'l2-card';
+  card.innerHTML = `
+    <div class="l2-inner">
+      <p class="l2-directive">${level.directive}</p>
+      <div class="l2-input-wrap">
+        <input class="l2-input" type="text"
+          autocomplete="off" autocorrect="off"
+          autocapitalize="off" spellcheck="false"
+          placeholder="${level.placeholder}" />
+        <span class="l2-hint"></span>
+      </div>
+      <button class="ct-btn l2-submit">Submit</button>
+    </div>`;
+  arenaEl.appendChild(card);
+
+  const input  = card.querySelector('.l2-input');
+  const submit = card.querySelector('.l2-submit');
+  const hint   = card.querySelector('.l2-hint');
+  let tries = 0;
+
+  input.addEventListener('mousedown',  e => e.stopPropagation());
+  input.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+
+  function attempt() {
+    if (levelDone) return;
+    ensureAudio();
+    if (input.value.trim().toLowerCase() === level.answer) {
+      levelDone = true;
+      input.classList.add('correct');
+      input.disabled = true; submit.disabled = true;
+      incrementOathCount();
+      playSuccess();
+      setTimeout(() => showComplete(level), 600);
+    } else {
+      tries++;
+      input.classList.remove('error');
+      void input.offsetWidth;
+      input.classList.add('error');
+      playError();
+      setTimeout(() => input.classList.remove('error'), 400);
+      if (tries >= level.hintAfter) {
+        hint.textContent = level.hint;
+        hint.classList.add('visible');
+      }
+      input.select();
+    }
+  }
+
+  submit.addEventListener('click', attempt);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
+  setTimeout(() => input.focus(), 100);
+}
+
+// ── free-gift ─────────────────────────────────────────────────
+function renderFreeGift(level) {
+  const card = document.createElement('div');
+  card.className = 'l3-card';
+  card.innerHTML = `
+    <div class="l3-inner">
+      <img class="l3-reward-img" id="l3-img" alt="Your reward" />
+      <h2 class="l3-headline">${level.headline}</h2>
+      <p class="l3-subline">${level.subline}</p>
+      <button class="ct-btn l3-claim">${level.buttonLabel}</button>
+    </div>`;
+  arenaEl.appendChild(card);
+
+  const img      = card.querySelector('#l3-img');
+  const claimBtn = card.querySelector('.l3-claim');
+
+  claimBtn.addEventListener('click', () => {
+    if (levelDone) return;
+    ensureAudio();
+    incrementOathCount();
+
+    // Pick a random image
+    const src = level.images[Math.floor(Math.random() * level.images.length)];
+    img.src = src;
+
+    // Reveal image
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        img.classList.add('revealed');
+      });
+    });
+
+    // Hide claim button, show complete after image fades in
+    claimBtn.style.display = 'none';
+    levelDone = true;
+
+    setTimeout(() => showComplete(level), 900);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+// Measure, then wait for fonts before loading so pip track position is accurate
+measureLayout();
+
+const saved = parseInt(localStorage.getItem(STORAGE_KEY) ?? '0', 10);
+currentIndex = (saved >= 0 && saved < LEVELS.length) ? saved : 0;
+
+function init() {
+  measureLayout();
+  loadLevel(LEVELS[currentIndex]);
+}
+
+// document.fonts.ready ensures fonts are loaded and layout is stable
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(init);
+} else {
+  window.addEventListener('load', init);
+}
