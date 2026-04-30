@@ -1,61 +1,160 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code when working with code in this repository.
 
-## Project
+---
 
-Static streaming hub for cooltower.tv — a single-page site that embeds Twitch (`oddlysuggestive`) and YouTube (`cooltowerfan`) streams, checks live status, shows a VOD gallery when offline, and has a pledge mini-game gating a membership CTA.
+## General Workflow
 
-No build system, no framework, no package manager. Development is open `index.html` in a browser or serve with any static file server (e.g. `npx serve .` or VS Code Live Server).
+**Always plan before coding.** Before writing a single line of code, think through the task and ask any clarifying questions. For new levels, this means discussing the mechanic, win condition, oath behavior, and any assets needed before touching any file. Do not begin implementation until the plan has been explicitly approved.
 
-## Architecture
+---
 
-Everything lives in three files:
+## Project: cooltower.tv
 
-- **`index.html`** — structure only; no inline scripts or styles
-- **`style.css`** — all styling; CSS custom properties defined in `:root` are the entire design token system
-- **`script.js`** — all behavior; no modules, plain global scope
+Static streaming hub — embeds Twitch (`oddlysuggestive`) and YouTube (`cooltowerfan`) streams, checks live status, shows a VOD gallery when offline, and has a pledge mini-game gating a membership CTA.
 
-### Design token system (`style.css` `:root`)
+No build system, no framework, no package manager. Serve with any static file server (e.g. `npx serve .` or VS Code Live Server).
 
-The palette is built on two scales:
-- **Stone** (`--stone` → `--stone-5`): dark backgrounds, darkest to lightest
-- **Parchment** (`--parchment` → `--parchment-3`): text colors, lightest to darkest
-- **Torch** (`--torch`, `--torch-dim`, `--torch-glow`, `--torch-glow2`): amber accent — used for active states, glows, and the pledge mini-game heat progression
+### Architecture
+
+| File | Purpose |
+|------|---------|
+| `index.html` | Structure only — no inline scripts or styles |
+| `style.css` | All main site styling; CSS custom properties in `:root` are the full design token system |
+| `script.js` | All main site behavior; no modules, plain global scope |
+
+### Design Tokens (`style.css :root`)
+
+- **Stone** (`--stone` → `--stone-5`): dark backgrounds
+- **Parchment** (`--parchment` → `--parchment-3`): text colors
+- **Torch** (`--torch`, `--torch-dim`, `--torch-glow`, `--torch-glow2`): amber accent
 
 Always use these variables. Never introduce raw hex colors for UI elements.
 
 ### Typography
 
-Two Google Fonts loaded in `index.html`:
-- **Cinzel** — all labels, headings, buttons, nav (caps, spaced)
-- **Crimson Text** — body copy, card titles, italic flavor text
+- **Cinzel** — labels, headings, buttons, nav
+- **Crimson Text** — body copy, flavor text
 
-### External APIs (`script.js`)
+### External APIs
 
 | API | Purpose | Auth |
 |-----|---------|------|
-| Twitch Embed (`embed.twitch.tv`) | Stream player + ONLINE/OFFLINE events | `TWITCH_CLIENT_ID` |
-| Twitch Helix | VOD gallery when Twitch tab is offline | Client credentials (`TWITCH_CLIENT_ID` + `TWITCH_CLIENT_SECRET`) |
+| Twitch Embed | Stream player + live events | `TWITCH_CLIENT_ID` |
+| Twitch Helix | VOD gallery | Client credentials |
 | YouTube IFrame API | Stream player | none |
-| YouTube Data API v3 | Live check (polled every 5 min) | `YT_API_KEY` |
-| RSS2JSON | YouTube VOD gallery via channel feed | none |
-| Firebase Realtime DB | Global pledge oath counter | open read/write |
+| YouTube Data API v3 | Live check (every 5 min) | `YT_API_KEY` |
+| RSS2JSON | YouTube VOD gallery | none |
+| Firebase Realtime DB | Global oath counter | open read/write |
 
-**Known issue:** `TWITCH_CLIENT_SECRET` and both API keys are hardcoded in `script.js`. A comment marks this for eventual migration to a serverless function. Do not rotate or redact them without a replacement in place.
+**Note:** `TWITCH_CLIENT_SECRET` and API keys are hardcoded in `script.js`. Do not rotate or redact without a replacement in place.
 
-### Key logic flows
+### Key Logic Flows
 
-**Live detection:**
-- Twitch: Embed fires `Twitch.Embed.ONLINE` / `OFFLINE` events → `setTwitchLive()`
-- YouTube: `checkYoutubeLive()` hits the Data API on load and every 5 minutes; compares against `youtubeLive` state before calling `setYoutubeLive()`
+**Live detection:** Twitch fires embed events → `setTwitchLive()`. YouTube polls `checkYoutubeLive()` on load and every 5 min.
 
-**Gallery visibility:** `updateGallery()` runs after every live-state change and on stream switch. Gallery is hidden while the active stream is live; shown (and lazy-loaded) when offline. Results are cached per-stream in `galleryLoadedFor`.
+**Gallery:** `updateGallery()` runs on every live-state change. Hidden while live, shown when offline. Cached per-stream in `galleryLoadedFor`.
 
-**Pledge mini-game:** 30 clicks reveal the "Enter the Keep" anchor (`#join-real-btn`). The button href is currently `PAYMENT_URL` — a placeholder for the real membership link. Each click also PATCHes Firebase to increment a global counter. Heat classes (`pledge-warm` at 8, `pledge-hot` at 16, `pledge-burning` at 24) are applied in the click handler.
+**Pledge mini-game:** 30 clicks reveal `#join-real-btn` which links to `/labyrinth.html`. Each click increments the Firebase oath counter. The same counter is shared with the Allegiance Labyrinth.
 
-**Stream switching:** `switchTo(stream)` toggles `.active` on both the nav buttons and the `.stream-pane` wrappers and updates ARIA attributes. The YouTube player is initialized lazily via `window.onYouTubeIframeAPIReady`; if a live video ID arrives before the player is ready, it's held in `pendingLiveVideoId`.
+**Stream switching:** `switchTo(stream)` toggles `.active` on nav buttons and `.stream-pane` wrappers. YouTube player initialized lazily via `window.onYouTubeIframeAPIReady`; live video ID held in `pendingLiveVideoId` if it arrives early.
 
-## Deployment
+### Deployment
 
-Static files served directly. The Twitch embed `parent` array in `script.js` is set to `['cooltower.tv', 'www.cooltower.tv', 'localhost']` — add any new dev origin here or the embed will be blocked.
+Static files, auto-deployed via Netlify on push to `main`. Twitch embed `parent` array in `script.js` must include any new dev origin or the embed will be blocked.
+
+---
+
+## Project: Allegiance Labyrinth (`/labyrinth.html`)
+
+A 100-level single-page gauntlet. Each level is a self-contained challenge rendered in the arena between a locked header and footer.
+
+### Files
+
+| File | Purpose |
+|------|---------|
+| `labyrinth.html` | Shell only — ~44 lines, links to CSS and JS |
+| `labyrinth.css` | All labyrinth styles — independent from `style.css` |
+| `labyrinth.js` | Level data, engine, and all renderers |
+| `assets/rewards/` | Images for Level 3 reward pool |
+
+### Design System (`labyrinth.css`)
+
+Core color variables (defined in `:root`):
+- `--stone`, `--stone-mid`: dark backgrounds
+- `--torch`, `--torch-dim`, `--torch-bright`: amber accent
+- `--parchment`, `--parchment-dim`: text
+- `--error-bright`: red for wrong answer states
+- `--header-h`, `--footer-h`: measured by JS on load via `measureLayout()`
+
+Typography: same Google Fonts as main site — **Cinzel** and **Crimson Text**.
+
+Never introduce raw hex colors. Never use inline styles for anything that belongs in `labyrinth.css`.
+
+### Chrome Rule — Header and Footer Are Locked
+
+Every level uses the **exact same header and footer**. These never change structurally between levels. The only thing that updates is:
+- `#level-badge` text (e.g. "Level I", "Level II")
+- `#footer-text` text (set per level in the LEVELS array)
+- `#pip-track` contents (injected by renderers that need it)
+
+The arena (`#arena`) is the only zone where level content lives. All level HTML is injected into `#arena` by the renderer. Never modify the header or footer structure when adding a level.
+
+### Adding a New Level — Required Steps (Always All Three)
+
+1. **LEVELS array** — add a new object to the `LEVELS` array in `labyrinth.js`
+2. **Switch statement** — add a `case` for the level's `type` in the `loadLevel()` switch
+3. **Renderer function** — add a `renderXxx(level)` function that injects content into `arenaEl`
+
+If any of these three are missing, the level will not work. Always verify all three are present before considering a level complete.
+
+### Level Data Object Shape
+
+```js
+{
+  id: 1,                        // level number (1-indexed)
+  type: 'moving-button',        // matches switch case and renderer name
+  badge: 'Level I',             // displayed in header
+  footer: 'Swear Your Oath',    // displayed in footer
+  completeTitle: 'Oath Sworn',  // completion overlay heading
+  completeSub: '...',           // completion overlay subtext
+  // ...any additional level-specific properties
+}
+```
+
+### Oath Counter Rule
+
+The Firebase oath counter (`incrementOathCount()`) tracks all oaths across the main site and labyrinth. The shared Firebase path is:
+```
+https://cooltowertv-9a0a6-default-rtdb.firebaseio.com/pledges.json
+```
+
+**Rule:** Every level calls `incrementOathCount()` exactly **once on completion**, UNLESS the level has been explicitly built with multiple per-action oath moments (e.g. Level 1 calls it on every hit). In that case, completion itself does NOT add an additional oath.
+
+When building a new level, explicitly decide and note which oath pattern applies before coding.
+
+### Progress & State
+
+- Current level index stored in `localStorage` under key `ct-labyrinth-level`
+- Engine resumes from saved state on page load
+- `measureLayout()` runs via `document.fonts.ready` before first level loads to ensure accurate header/footer measurement
+
+### Renderer Conventions
+
+- All level HTML injected into `arenaEl` — never directly into `document.body` or elsewhere
+- Renderers clean up after themselves — the engine clears `arenaEl` before calling each renderer
+- RAF loops must use the shared `rafId` variable so the engine can cancel them on level transition
+- Touch events should always be handled alongside mouse events for mobile support
+- Shared button style: use class `ct-btn` — never restyle buttons from scratch
+
+---
+
+## Completed Levels
+
+| # | Type | Summary |
+|---|------|---------|
+| 1 | `moving-button` | DVD-bounce button, 5 hits to advance. Per-hit oaths. |
+| 2 | `type-answer` | Type "Christ is King" to advance. Hint after 3 wrong tries. |
+| 3 | `free-gift` | Claim a random reward image (pool of 5). One oath on claim. |
+| 4 | `reverse-tetris` | Fill the board to top out and win. One oath on completion. |
