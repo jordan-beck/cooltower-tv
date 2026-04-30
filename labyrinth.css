@@ -594,3 +594,62 @@
   color: var(--parchment-dim); letter-spacing: 0.05em;
   text-align: center; line-height: 1.7;
 }
+
+/* ── Level 6: Friend's Prayer ── */
+@keyframes l6-cursor-blink {
+  0%,45%  { border-color: var(--torch); }
+  55%,100%{ border-color: transparent; }
+}
+@keyframes l6-char-shake {
+  0%,100%{ transform: translateX(0); }
+  20%    { transform: translateX(-4px); }
+  40%    { transform: translateX(4px); }
+  60%    { transform: translateX(-3px); }
+  80%    { transform: translateX(3px); }
+}
+
+.l6-card {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+.l6-inner {
+  display: flex; flex-direction: column;
+  align-items: center;
+  width: min(620px, 94vw);
+}
+.l6-prayer-stack {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.3rem;
+  width: 100%; text-align: center;
+}
+.l6-line-done {
+  font-family: 'Crimson Text', serif;
+  font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+  letter-spacing: 0.05em; line-height: 1.5;
+  color: var(--torch-dim); opacity: 0.55;
+}
+.l6-line-active {
+  font-family: 'Crimson Text', serif;
+  font-size: clamp(1rem, 2.8vw, 1.25rem);
+  letter-spacing: 0.05em; line-height: 1.7;
+  color: var(--parchment);
+  margin-top: 0.9rem;
+}
+.l6-char           { color: var(--parchment-dim); opacity: 0.35; }
+.l6-char.typed     { color: var(--torch); opacity: 1; }
+.l6-char.cursor    {
+  color: var(--parchment); opacity: 1;
+  border-bottom: 2px solid var(--torch);
+  animation: l6-cursor-blink 0.9s ease infinite;
+}
+.l6-char.error {
+  color: var(--error-bright);
+  border-bottom-color: var(--error-bright);
+  animation: l6-char-shake 0.38s ease;
+}
+.l6-hidden-input {
+  position: absolute; opacity: 0; pointer-events: none;
+  width: 1px; height: 1px;
+  user-select: text; -webkit-user-select: text;
+}
