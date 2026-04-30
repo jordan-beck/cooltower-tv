@@ -78,6 +78,17 @@ const LEVELS = [
       'Amen',
     ],
   },
+  {
+    id: 7,
+    type: 'moving-button',
+    badge: 'Level VII',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Oath Sworn',
+    completeSub: 'Your allegiance has been recorded.',
+    buttonLabel: 'Pledge Your Oath',
+    hitsRequired: 7,
+    speed: 2.0,
+  },
 ];
 
 // ═══════════════════════════════════════════════════════════════
