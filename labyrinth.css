@@ -377,3 +377,220 @@
   display: flex;
   gap: 1.5rem;
 }
+
+/* ── Level 5: vending machine ── */
+@keyframes l5-coin-lose {
+  0%   { transform: scale(1);   opacity: 1; }
+  50%  { transform: scale(1.4); opacity: 0.5; }
+  100% { transform: scale(0.4); opacity: 0; }
+}
+@keyframes l5-slot-wrong {
+  0%,100% { border-color: rgba(200,122,24,0.12); background: rgba(10,9,8,0.5); }
+  35%     { border-color: var(--error-bright); background: rgba(200,60,60,0.08);
+            box-shadow: 0 0 10px rgba(200,60,60,0.2); }
+}
+@keyframes l5-glow-pulse {
+  0%,100% { border-color: rgba(200,122,24,0.3); box-shadow: 0 0 8px rgba(200,122,24,0.2); }
+  50%     { border-color: var(--torch); box-shadow: 0 0 22px rgba(232,160,48,0.5); }
+}
+@keyframes l5-blink {
+  0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+@keyframes l5-shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)} 40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+
+.l5-card {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.l5-inner {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.85rem;
+  width: min(460px, 96vw);
+}
+.l5-coins-row { display: flex; align-items: center; gap: 0.45rem; }
+.l5-coins-label {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.48rem, 1.4vw, 0.58rem);
+  letter-spacing: 0.25em; color: var(--parchment-dim);
+  text-transform: uppercase; margin-right: 0.2rem;
+}
+.l5-coin {
+  width: 17px; height: 17px; border-radius: 50%;
+  border: 1px solid var(--torch-dim);
+  background: radial-gradient(circle at 35% 35%, var(--torch-bright), var(--torch-dim));
+  box-shadow: 0 0 5px rgba(200,122,24,0.35);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease;
+}
+.l5-coin::after {
+  content: '¥'; font-family: 'Cinzel', serif;
+  font-size: 7px; font-weight: 700; color: rgba(26,23,20,0.65); line-height: 1;
+}
+.l5-coin.spent {
+  background: var(--stone-mid);
+  border-color: rgba(200,122,24,0.08); box-shadow: none;
+}
+.l5-coin.spent::after { color: rgba(200,122,24,0.12); }
+.l5-coin.losing { animation: l5-coin-lose 0.45s ease forwards; }
+
+.l5-machine {
+  width: 100%;
+  border: 1px solid rgba(200,122,24,0.18);
+  background: rgba(26,23,20,0.55);
+  padding: clamp(0.9rem, 3vw, 1.4rem);
+  position: relative;
+}
+.l5-machine::before {
+  content: ''; position: absolute; top: -1px; left: -1px;
+  width: 14px; height: 14px;
+  border-top: 1px solid var(--torch-dim);
+  border-left: 1px solid var(--torch-dim); opacity: 0.45;
+}
+.l5-machine::after {
+  content: ''; position: absolute; bottom: -1px; right: -1px;
+  width: 14px; height: 14px;
+  border-bottom: 1px solid var(--torch-dim);
+  border-right: 1px solid var(--torch-dim); opacity: 0.45;
+}
+.l5-machine-header {
+  text-align: center;
+  border-bottom: 1px solid rgba(200,122,24,0.1);
+  padding-bottom: 0.65rem; margin-bottom: 0.8rem;
+}
+.l5-machine-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.7rem, 2.2vw, 0.9rem);
+  font-weight: 700; letter-spacing: 0.2em;
+  color: var(--torch-bright);
+  text-shadow: 0 0 12px rgba(200,122,24,0.25);
+}
+.l5-machine-sub {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: clamp(0.58rem, 1.6vw, 0.7rem);
+  color: var(--parchment-dim); letter-spacing: 0.08em;
+  margin-top: 0.2rem; opacity: 0.7;
+}
+.l5-instruction {
+  font-family: 'Crimson Text', serif;
+  font-size: clamp(0.72rem, 1.9vw, 0.82rem);
+  font-style: italic; color: var(--parchment-dim);
+  text-align: center; margin-bottom: 0.8rem;
+  letter-spacing: 0.04em; line-height: 1.65; opacity: 0.65;
+}
+.l5-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(5px, 1.4vw, 8px); margin-bottom: 0.75rem;
+}
+.l5-slot {
+  border: 1px solid rgba(200,122,24,0.12);
+  background: rgba(10,9,8,0.5); border-radius: 2px;
+  padding: 0.45rem 0.2rem 0.35rem; cursor: pointer;
+  text-align: center; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.2rem; min-height: 68px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.l5-slot:hover {
+  border-color: rgba(200,122,24,0.32);
+  background: rgba(26,23,20,0.7);
+  box-shadow: 0 0 8px rgba(200,122,24,0.1);
+}
+.l5-slot:active { transform: scale(0.96); }
+.l5-slot.wrong  { animation: l5-slot-wrong 0.45s ease; }
+.l5-slot.glowing { animation: l5-glow-pulse 1.8s ease-in-out infinite; }
+.l5-slot.correct-flash {
+  border-color: var(--torch-bright);
+  box-shadow: 0 0 18px rgba(200,122,24,0.4);
+  background: rgba(200,122,24,0.07);
+}
+.l5-slot-icon { font-size: clamp(17px, 3.8vw, 21px); line-height: 1; }
+.l5-slot-icon img {
+  width: clamp(20px, 4.5vw, 26px); height: clamp(20px, 4.5vw, 26px);
+  object-fit: contain;
+  filter: sepia(0.4) drop-shadow(0 0 3px rgba(200,122,24,0.25));
+}
+.l5-slot-name {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: clamp(6px, 1.3vw, 8px);
+  color: var(--parchment-dim); line-height: 1.3;
+}
+.l5-slot-price {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(6px, 1.1vw, 7px); color: var(--torch-dim);
+}
+.l5-message-wrap {
+  background: rgba(5,4,3,0.6);
+  border: 1px solid rgba(200,122,24,0.07); border-radius: 1px;
+  padding: 0.45rem 0.7rem; min-height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 0.65rem;
+}
+.l5-message {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: clamp(0.6rem, 1.7vw, 0.72rem);
+  color: var(--parchment-dim); text-align: center;
+  letter-spacing: 0.08em; transition: color 0.2s;
+}
+.l5-message.error   { color: var(--error-bright); animation: l5-shake 0.35s ease; }
+.l5-message.success { color: var(--torch-bright); }
+.l5-tray {
+  display: flex; gap: 0.45rem; align-items: center;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(200,122,24,0.07);
+}
+.l5-tray-slot {
+  flex: 1; height: 22px;
+  background: rgba(5,4,3,0.7);
+  border: 1px solid rgba(200,122,24,0.07); border-radius: 1px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 8px; color: rgba(122,104,64,0.25); letter-spacing: 0.12em;
+}
+.l5-tray-slot.dispensed {
+  color: var(--torch); border-color: rgba(200,122,24,0.28);
+  box-shadow: inset 0 0 5px rgba(200,122,24,0.08);
+}
+.l5-indicator {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(5,4,3,0.8);
+  border: 1px solid rgba(200,122,24,0.12);
+}
+.l5-indicator.on {
+  background: var(--torch-bright); border-color: var(--torch-bright);
+  box-shadow: 0 0 5px rgba(232,160,48,0.6);
+  animation: l5-blink 1.2s ease infinite;
+}
+
+/* game-over overlay — sits above arena (z:2), below engine's #complete (z:300) */
+#l5-gameover {
+  position: fixed; inset: 0; z-index: 290;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: clamp(1rem, 3vw, 1.5rem); padding: 2rem;
+  background: rgba(26,23,20,0.92); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#l5-gameover.show { display: flex; animation: fade-in 0.6s ease; }
+#l5-gameover-jp {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+  color: var(--parchment-dim); letter-spacing: 0.1em;
+}
+#l5-gameover-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.3rem, 6vw, 2.2rem);
+  font-weight: 700; letter-spacing: 0.15em;
+  color: var(--error-bright);
+  text-shadow: 0 0 30px rgba(200,60,60,0.5); text-align: center;
+}
+#l5-gameover-sub {
+  font-family: 'Crimson Text', serif;
+  font-size: clamp(0.9rem, 2.5vw, 1rem); font-style: italic;
+  color: var(--parchment-dim); letter-spacing: 0.05em;
+  text-align: center; line-height: 1.7;
+}
