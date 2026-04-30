@@ -74,7 +74,7 @@ A 100-level single-page gauntlet. Each level is a self-contained challenge rende
 
 | File | Purpose |
 |------|---------|
-| `labyrinth.html` | Shell only — ~44 lines, links to CSS and JS |
+| `labyrinth.html` | Shell only — ~42 lines, links to CSS and JS |
 | `labyrinth.css` | All labyrinth styles — independent from `style.css` |
 | `labyrinth.js` | Level data, engine, and all renderers |
 | `assets/rewards/` | Images for Level 3 reward pool |
@@ -145,8 +145,17 @@ When building a new level, explicitly decide and note which oath pattern applies
 - All level HTML injected into `arenaEl` — never directly into `document.body` or elsewhere
 - Renderers clean up after themselves — the engine clears `arenaEl` before calling each renderer
 - RAF loops must use the shared `rafId` variable so the engine can cancel them on level transition
-- Touch events should always be handled alongside mouse events for mobile support
 - Shared button style: use class `ct-btn` — never restyle buttons from scratch
+
+### Mobile Requirements — All Levels Must Be Fully Playable on Touch
+
+Every level must work on a phone with no physical keyboard or mouse. Verify each of the following before considering a level complete:
+
+- **Touch targets:** All interactive elements must be at least 44×44px. `ct-btn` handles this automatically.
+- **Touch events:** Any element that responds to `click` or `mousedown` for gameplay must also handle `touchstart` or `touchend` alongside it (with `e.preventDefault()` to block ghost clicks).
+- **No keyboard-only mechanics:** Keyboard shortcuts are a nice-to-have for desktop, but the core mechanic must be completable without one. Levels that use `window.addEventListener('keydown', ...)` must provide on-screen controls as the primary input.
+- **Typing levels:** Use a hidden `<input>` (focused on render, re-focused on arena tap) to summon the mobile keyboard. Set `autocomplete="off" autocorrect="off" spellcheck="false"`. Set `autocapitalize` based on the expected input — use `"off"` for all-lowercase answers, omit it (or use `"sentences"`) for mixed-case text. Make comparisons case-insensitive when the user is expected to type natural language.
+- **Canvas levels:** Size the canvas from `arenaEl.offsetWidth` / `arenaEl.offsetHeight` so it fits any screen.
 
 ---
 
@@ -158,3 +167,6 @@ When building a new level, explicitly decide and note which oath pattern applies
 | 2 | `type-answer` | Type "Christ is King" to advance. Hint after 3 wrong tries. |
 | 3 | `free-gift` | Claim a random reward image (pool of 5). One oath on claim. |
 | 4 | `reverse-tetris` | Fill the board to top out and win. One oath on completion. |
+| 5 | `vending-machine` | Japanese vending machine — pick ベッパー from 8 shuffled slots. 6 coins, fail state on 0. One oath on completion. |
+| 6 | `friends-prayer` | Type the Friend's Prayer line by line. Case-insensitive. 8 pips. One oath on completion. |
+| 7 | `moving-button` | Same as Level 1 — 7 hits, speed 2.0. Per-hit oaths. |

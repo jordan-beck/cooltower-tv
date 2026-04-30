@@ -882,7 +882,7 @@ function renderFriendsPrayer(level) {
   function handleChar(ch) {
     if (levelDone) return;
     const expected = level.lines[lineIdx][charIdx];
-    if (ch === expected) {
+    if (ch.toLowerCase() === expected.toLowerCase()) {
       charIdx++;
       if (charIdx >= level.lines[lineIdx].length) completeLine();
       else updateCursor();
