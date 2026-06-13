@@ -72,32 +72,6 @@ function stopVod() {
   document.querySelectorAll('.gallery-card.playing').forEach(c => c.classList.remove('playing'));
 }
 
-function playYoutubeVod_OLD(videoId, cardEl) {
-  vodPlaying = true;
-
-  // Switch to YouTube pane if not already there
-  if (activeStream !== 'youtube') switchTo('youtube');
-
-  // Hide offline overlay
-  youtubeOffline.classList.remove('visible');
-
-  // Load video into existing player
-  if (ytPlayer?.loadVideoById) {
-    ytPlayer.loadVideoById(videoId);
-  }
-
-  // Hide gallery, show back btn
-  gallery.classList.remove('visible');
-  const activePane = document.getElementById('wrap-youtube');
-  if (!document.getElementById('vod-back-btn')) {
-    activePane.appendChild(createBackBtn());
-  }
-
-  // Mark card as playing
-  document.querySelectorAll('.gallery-card.playing').forEach(c => c.classList.remove('playing'));
-  cardEl?.classList.add('playing');
-}
-
 function playTwitchVod(vodId, cardEl) {
   vodPlaying = true;
 
