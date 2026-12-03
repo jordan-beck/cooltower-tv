@@ -1,0 +1,5 @@
+/* Styles for level type: moving-button. Loaded by the engine together with moving-button.js. */
+
+/* ── moving-button ── */
+/* No type-specific styles: the button uses the shared .ct-btn class, and its
+   glow is set inline by the renderer as hits land. */
