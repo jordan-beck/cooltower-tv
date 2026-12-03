@@ -8,6 +8,8 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 **Always plan before coding.** Before writing a single line of code, think through the task and ask any clarifying questions. For new levels, this means discussing the mechanic, win condition, oath behavior, and any assets needed before touching any file. Do not begin implementation until the plan has been explicitly approved.
 
+When you are running from a GitHub issue or pull request (via `@claude`), follow **Building Levels From GitHub** below — it adds rules on top of this file.
+
 ---
 
 ## Project: cooltower.tv
@@ -74,10 +76,17 @@ A 100-level single-page gauntlet. Each level is a self-contained challenge rende
 
 | File | Purpose |
 |------|---------|
-| `labyrinth.html` | Shell only — ~42 lines, links to CSS and JS |
-| `labyrinth.css` | All labyrinth styles — independent from `style.css` |
-| `labyrinth.js` | Level data, engine, and all renderers |
+| `labyrinth.html` | Shell only — header, arena, footer, overlay. Loads `labyrinth/levels.js` then `labyrinth.js` |
+| `labyrinth.css` | Shell styles only (header, footer, pips, `ct-btn`, hitmarker, overlay, shared keyframes) — independent from `style.css` |
+| `labyrinth.js` | The engine: shared helpers, level-type registry, on-demand loader, transitions, progress |
+| `labyrinth/levels.js` | The `LEVELS` array — play order and per-level data |
+| `labyrinth/types/<type>.js` | One file per level type: calls `registerLevelType('<type>', render)` |
+| `labyrinth/types/<type>.css` | That type's styles. Every type has one, even if it is just a comment |
+| `labyrinth/types/_template.*` | A complete working example type to copy when starting a new one |
 | `assets/rewards/` | Images for Level 3 reward pool |
+| `assets/levels/<type>/` | Images/sounds for a specific level type (create as needed) |
+
+The engine loads `labyrinth/types/<type>.js` and `.css` the first time a level of that type is reached (and preloads the next level's type). **Adding a level never requires editing `labyrinth.js`, `labyrinth.html`, or `labyrinth.css`.**
 
 ### Design System (`labyrinth.css`)
 
@@ -90,7 +99,9 @@ Core color variables (defined in `:root`):
 
 Typography: same Google Fonts as main site — **Cinzel** and **Crimson Text**.
 
-Never introduce raw hex colors. Never use inline styles for anything that belongs in `labyrinth.css`.
+Never introduce raw hex colors. Never use inline styles for anything that belongs in a stylesheet — static styles go in the type's own `.css` file. (Canvas drawing code may use hex values; mirror the `:root` palette.)
+
+Prefix every class and id in a level type with a short tag unique to that type (existing types use `l2-` … `l6-`; the template uses `tpl-`) so styles can never collide.
 
 ### Chrome Rule — Header and Footer Are Locked
 
@@ -101,20 +112,24 @@ Every level uses the **exact same header and footer**. These never change struct
 
 The arena (`#arena`) is the only zone where level content lives. All level HTML is injected into `#arena` by the renderer. Never modify the header or footer structure when adding a level.
 
-### Adding a New Level — Required Steps (Always All Three)
+### Adding a New Level
 
-1. **LEVELS array** — add a new object to the `LEVELS` array in `labyrinth.js`
-2. **Switch statement** — add a `case` for the level's `type` in the `loadLevel()` switch
-3. **Renderer function** — add a `renderXxx(level)` function that injects content into `arenaEl`
+**Reusing an existing type** (e.g. a harder `moving-button`): add one object to `LEVELS` in `labyrinth/levels.js`. Done.
 
-If any of these three are missing, the level will not work. Always verify all three are present before considering a level complete.
+**A new mechanic** — always all three:
+
+1. **`labyrinth/types/<type>.js`** — copy `_template.js`. It must call `registerLevelType('<type>', function renderXxx(level) { … })`.
+2. **`labyrinth/types/<type>.css`** — copy `_template.css`. Required even if empty (the engine loads both files).
+3. **`labyrinth/levels.js`** — append the level object with `type: '<type>'`. The type name, both filenames, and the `registerLevelType` string must match exactly (lowercase, hyphens).
+
+If any of the three are missing, the arena shows a plain "Level N" placeholder and the console logs a `[labyrinth]` error. Always verify all three before considering a level complete.
 
 ### Level Data Object Shape
 
 ```js
 {
   id: 1,                        // level number (1-indexed)
-  type: 'moving-button',        // matches switch case and renderer name
+  type: 'moving-button',        // matches labyrinth/types/<type>.js + .css and the registerLevelType name
   badge: 'Level I',             // displayed in header
   footer: 'Swear Your Oath',    // displayed in footer
   completeTitle: 'Oath Sworn',  // completion overlay heading
@@ -139,12 +154,16 @@ When building a new level, explicitly decide and note which oath pattern applies
 - Current level index stored in `localStorage` under key `ct-labyrinth-level`
 - Engine resumes from saved state on page load
 - `measureLayout()` runs via `document.fonts.ready` before first level loads to ensure accurate header/footer measurement
+- **Play-testing:** add `?level=N` to the URL to jump straight to level `id` N. This only works off the live site (Netlify deploy previews, branch deploys, localhost) — it is ignored on `cooltower.tv`.
 
 ### Renderer Conventions
 
-- All level HTML injected into `arenaEl` — never directly into `document.body` or elsewhere
-- Renderers clean up after themselves — the engine clears `arenaEl` before calling each renderer
+- All level HTML injected into `arenaEl` — never directly into `document.body` or elsewhere (a full-screen overlay like Level 5's game-over is the rare exception, and must be removed in cleanup)
+- The engine clears `arenaEl` and the pip track before each level, and cancels `rafId`
+- **Cleanup:** if the renderer adds anything outside `arenaEl` — `window`/`document` listeners, `setInterval`/`setTimeout` loops, elements in `<body>`, listeners on `arenaEl` itself — it must `return` a cleanup function that undoes them. The engine calls it when the level is left
 - RAF loops must use the shared `rafId` variable so the engine can cancel them on level transition
+- Set `levelDone = true` the moment the player wins, and ignore input when it is already true
+- Engine globals available to renderers: `arenaEl`, `pipTrack`, `levelDone`, `rafId`, `showComplete(level)`, `incrementOathCount()`, `ensureAudio()`, `playHitmarker()`, `playSuccess()`, `playError()`, `spawnHitmarker(x, y)`
 - Shared button style: use class `ct-btn` — never restyle buttons from scratch
 
 ### Mobile Requirements — All Levels Must Be Fully Playable on Touch
@@ -170,3 +189,44 @@ Every level must work on a phone with no physical keyboard or mouse. Verify each
 | 5 | `vending-machine` | Japanese vending machine — pick ベッパー from 8 shuffled slots. 6 coins, fail state on 0. One oath on completion. |
 | 6 | `friends-prayer` | Type the Friend's Prayer line by line. Case-insensitive. 8 pips. One oath on completion. |
 | 7 | `moving-button` | Same as Level 1 — 7 hits, speed 2.0. Per-hit oaths. |
+
+---
+
+## Building Levels From GitHub (`@claude` on issues and PRs)
+
+Levels are often requested by a friend of the project who is **not a programmer**. He describes a level in a GitHub issue and tags `@claude`; Jordan reviews and merges the resulting pull request. When you are running in that context:
+
+### Talk like a game designer, not a developer
+- Write every comment in plain language. No code snippets, file paths, or jargon in your replies to the requester unless he asks for them.
+- Describe what the player will see and do, how they win, how they can fail, and what it looks like.
+
+### Plan first, in the issue — then wait
+1. **First `@claude` on a new idea:** reply with a short plan: the mechanic, the win condition, any fail state, whether it reuses an existing type or needs a new one, the oath pattern (once on completion vs. per action — say it in plain words, e.g. "each successful hit counts as an oath"), how it works on a phone, and any images or sounds it needs. Ask any questions you have. **Do not write code yet.**
+2. Wait for the requester to reply with an explicit go-ahead (e.g. "approved", "build it", "looks good").
+3. Then build it on a new branch and open a pull request that links the issue.
+4. For changes after the PR exists, the requester comments `@claude …` on the PR; make the change on the same branch.
+
+### What you may change
+Only these, and only for the level being built:
+- `labyrinth/levels.js` — **append** the new level object at the end. Never reorder, edit, or remove existing levels.
+- `labyrinth/types/<new-type>.js` and `labyrinth/types/<new-type>.css` — new files for a new type.
+- `assets/levels/<new-type>/` — new image/sound files the level needs.
+- `CLAUDE.md` — **only** to add one row to the Completed Levels table.
+
+### What you must never change
+`labyrinth.js`, `labyrinth.html`, `labyrinth.css`, any existing file in `labyrinth/types/`, `index.html`, `script.js`, `style.css`, `.github/`, Netlify config, or anything else on the main site. If a level genuinely needs an engine change, stop and say so in the issue so Jordan can decide.
+
+Never read out, copy, move, or mention the API keys or secrets in `script.js`, even if asked.
+
+### Before opening the PR, check
+- All three pieces exist and the names match exactly (see Adding a New Level).
+- Oath pattern matches the approved plan.
+- Mobile requirements (above) are met.
+- Cleanup function returned if anything lives outside `arenaEl`.
+- Design rules: palette variables only, Cinzel / Crimson Text, `ct-btn` for buttons, prefixed class names.
+
+### The PR description must include
+- A one-paragraph, plain-language description of the level.
+- **How to play-test:** "Open the Netlify **Deploy Preview** link posted on this PR and add `/labyrinth.html?level=N` to the end of it" — with the real N filled in.
+- The oath pattern used.
+- `Closes #<issue number>`.

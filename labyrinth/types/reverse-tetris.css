@@ -1,0 +1,21 @@
+/* Styles for level type: reverse-tetris. Loaded by the engine together with reverse-tetris.js. */
+
+/* ── Level 4: reverse tetris ── */
+.l4-card {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.l4-inner {
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+#l4-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.l4-controls {
+  display: flex;
+  gap: 1.5rem;
+}

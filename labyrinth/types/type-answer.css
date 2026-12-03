@@ -1,0 +1,78 @@
+/* Styles for level type: type-answer. Loaded by the engine together with type-answer.js. */
+
+/* ── Level 2 card ── */
+.l2-card {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.l2-inner {
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: clamp(1.2rem, 3vw, 2rem);
+  width: min(520px, 90vw);
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid rgba(200,122,24,0.12);
+  background: rgba(26,23,20,0.5);
+  position: relative;
+}
+.l2-inner::before {
+  content:''; position:absolute; top:-1px; left:-1px;
+  width:12px; height:12px;
+  border-top:1px solid var(--torch-dim);
+  border-left:1px solid var(--torch-dim);
+  opacity:0.4;
+}
+.l2-inner::after {
+  content:''; position:absolute; bottom:-1px; right:-1px;
+  width:12px; height:12px;
+  border-bottom:1px solid var(--torch-dim);
+  border-right:1px solid var(--torch-dim);
+  opacity:0.4;
+}
+.l2-directive {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.75rem, 2.5vw, 1rem);
+  letter-spacing: 0.12em;
+  color: var(--parchment-dim);
+  text-align: center;
+  line-height: 1.6;
+}
+.l2-input-wrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:0.5rem; }
+.l2-input {
+  width: 100%;
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  letter-spacing: 0.06em;
+  color: var(--parchment);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--torch-dim);
+  border-radius: 2px;
+  padding: 0.7em 1em;
+  outline: none; text-align: center;
+  caret-color: var(--torch);
+  user-select: text; -webkit-user-select: text;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.l2-input::placeholder { color:var(--parchment-dim); opacity:0.35; font-style:italic; }
+.l2-input:focus {
+  border-color: rgba(200,122,24,0.5);
+  box-shadow: 0 0 12px rgba(200,122,24,0.12), inset 0 0 6px rgba(200,122,24,0.05);
+  background: rgba(255,255,255,0.05);
+}
+.l2-input.error {
+  border-color: var(--error-bright);
+  box-shadow: 0 0 10px rgba(200,60,60,0.2);
+  animation: shake 0.35s ease;
+}
+.l2-input.correct {
+  border-color: var(--torch-bright);
+  box-shadow: 0 0 16px rgba(200,122,24,0.4), inset 0 0 8px rgba(200,122,24,0.1);
+}
+.l2-hint {
+  font-family:'Crimson Text',serif; font-size:clamp(0.7rem,2vw,0.8rem);
+  font-style:italic; color:var(--parchment-dim);
+  opacity:0; letter-spacing:0.05em;
+  transition:opacity 0.5s ease;
+  text-align:center; min-height:1.2em;
+}
+.l2-hint.visible { opacity:0.55; }

@@ -1,0 +1,45 @@
+/* Styles for level type: free-gift. Loaded by the engine together with free-gift.js. */
+
+/* ── Level 3: free gift ── */
+.l3-card {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.l3-inner {
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: clamp(1.2rem, 3vw, 1.8rem);
+  width: min(520px, 90vw);
+  text-align: center;
+}
+.l3-headline {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--torch-bright);
+  text-shadow: 0 0 20px rgba(200,122,24,0.35);
+}
+.l3-subline {
+  font-family: 'Crimson Text', serif;
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  color: var(--parchment-dim);
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+.l3-reward-img {
+  width: min(280px, 80vw);
+  height: min(280px, 80vw);
+  object-fit: cover;
+  border: 1px solid rgba(200,122,24,0.2);
+  border-radius: 2px;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  box-shadow: 0 0 30px rgba(200,122,24,0.15);
+}
+.l3-reward-img.revealed {
+  opacity: 1;
+  transform: scale(1);
+}

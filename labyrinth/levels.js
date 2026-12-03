@@ -1,0 +1,96 @@
+// ═══════════════════════════════════════════════════════════════
+// LEVELS — the order of the Labyrinth
+// ═══════════════════════════════════════════════════════════════
+// One object per level, in play order. `type` names a level type in
+// labyrinth/types/<type>.js (+ <type>.css), which the engine loads on demand.
+// Several levels can share a type (Levels 1 and 7 are both 'moving-button').
+// See CLAUDE.md → "Adding a New Level".
+const LEVELS = [
+  {
+    id: 1,
+    type: 'moving-button',
+    badge: 'Level I',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Oath Sworn',
+    completeSub: 'Your allegiance has been recorded.',
+    buttonLabel: 'Pledge Your Oath',
+    hitsRequired: 5,
+    speed: 1.3,
+  },
+  {
+    id: 2,
+    type: 'type-answer',
+    badge: 'Level II',
+    footer: 'Swear Your Oath',
+    completeTitle: 'It Is Written',
+    completeSub: 'Your affirmation has been received.',
+    directive: 'Accept Jesus Christ as Lord and Savior',
+    answer: 'christ is king',
+    placeholder: 'type your affirmation',
+    hintAfter: 3,
+    hint: 'Hint: Christ is King',
+  },
+  {
+    id: 3,
+    type: 'free-gift',
+    badge: 'Level III',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Reward Claimed',
+    completeSub: 'The Tower provides.',
+    headline: 'Great job!',
+    subline: "Thanks for your Oaths. You've earned a reward!",
+    buttonLabel: 'Claim Reward (Swear Oath)',
+    images: [
+      'assets/rewards/reward-1.jpg',
+      'assets/rewards/reward-2.jpg',
+      'assets/rewards/reward-3.jpg',
+      'assets/rewards/reward-4.jpg',
+      'assets/rewards/reward-5.jpg',
+    ],
+  },
+  {
+    id: 4,
+    type: 'reverse-tetris',
+    badge: 'Level IV',
+    footer: 'Fill The Tower',
+    completeTitle: 'The Tower Rises',
+    completeSub: 'Adjacenticity achieved.',
+  },
+  {
+    id: 5,
+    type: 'vending-machine',
+    badge: 'Level V',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Oath Sworn',
+    completeSub: 'ベッパーが選ばれました。',
+  },
+  {
+    id: 6,
+    type: 'friends-prayer',
+    badge: 'Level VI',
+    footer: 'Got time for a quick Friends Prayer?',
+    completeTitle: 'Okay Bye-Bye',
+    completeSub: 'Cool Tower prayer received.',
+    lines: [
+      'Sweet friend',
+      'We pray that nothing terrible will happen to each other',
+      'For now or for eternity',
+      'I love you',
+      'But not as a man loves a woman',
+      'But as a dear man friend',
+      'All the best',
+      'Amen',
+    ],
+  },
+  {
+    id: 7,
+    type: 'moving-button',
+    badge: 'Level VII',
+    footer: 'Swear Your Oath',
+    completeTitle: 'Oath Sworn',
+    completeSub: 'Your allegiance has been recorded.',
+    buttonLabel: 'Pledge Your Oath',
+    hitsRequired: 7,
+    speed: 2.0,
+  },
+];
