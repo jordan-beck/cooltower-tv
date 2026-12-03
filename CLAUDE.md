@@ -210,8 +210,15 @@ Levels are often requested by a friend of the project who is **not a programmer*
 Only these, and only for the level being built:
 - `labyrinth/levels.js` — **append** the new level object at the end. Never reorder, edit, or remove existing levels.
 - `labyrinth/types/<new-type>.js` and `labyrinth/types/<new-type>.css` — new files for a new type.
-- `assets/levels/<new-type>/` — new image/sound files the level needs.
+- `assets/levels/<new-type>/` — new image/sound files the level needs (see below).
 - `CLAUDE.md` — **only** to add one row to the Completed Levels table.
+
+### Images and other files from the requester
+- **Images** (PNG, JPG, GIF) that he drags into an issue or PR comment are downloaded for you to `/tmp/github-images/` when you run. Copy the ones the level needs into `assets/levels/<new-type>/`, renamed to short lowercase-hyphenated names (e.g. `plank-bridge-torch.png`), and commit them with the level. Prefer web-friendly sizes — if an image is very large (over ~500 KB), say so in the PR so Jordan can shrink it.
+- An image only reaches you if it is in the comment that mentions `@claude`, or in a comment that has not been edited since. If you expected an image and `/tmp/github-images/` is empty, ask him to post it again in a new comment with `@claude`.
+- **Anything that isn't an image** (sounds, fonts, video) does not come through comments. Ask him to upload it on the PR's branch: on GitHub, switch to that branch, open `assets/levels/<new-type>/`, choose **Add file → Upload files**, and commit to that same branch (not `main`), then tag `@claude` again — the file will be on the branch for your next run.
+- Before asking for a sound file, consider whether the level can use the engine's built-in synthesized sounds (`playHitmarker`, `playSuccess`, `playError`) or a new Web Audio tone in the type's own file. Simple shapes, icons and textures can often be drawn with CSS, SVG or canvas instead of an image.
+- Only use files he provides or that you create. Never hotlink images from other websites, and don't use copyrighted characters, logos or artwork.
 
 ### What you must never change
 `labyrinth.js`, `labyrinth.html`, `labyrinth.css`, any existing file in `labyrinth/types/`, `index.html`, `script.js`, `style.css`, `.github/`, Netlify config, or anything else on the main site. If a level genuinely needs an engine change, stop and say so in the issue so Jordan can decide.
