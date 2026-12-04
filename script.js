@@ -25,8 +25,8 @@ let galleryLoadedFor = null;
 let vodPlaying       = false; // true while a VOD is loaded in the stage
 
 // ── Credentials ────────────────────────────────────────────────
-const TWITCH_CLIENT_ID     = 'loaplaf0gcp9s9ky0xtsn9npkp7ox9';
-const TWITCH_CLIENT_SECRET = 'b1z2ndil0iiavaemp52wx0tcic942l';
+// Twitch app credentials live in Netlify environment variables and are only
+// used server-side by netlify/functions/twitch-vods.mjs. Never put them here.
 const YT_API_KEY           = 'AIzaSyBVTDeJeFB_Nzb15G5eQYQ72sd7y0Fcd2Y';
 const YT_CHANNEL_ID        = 'UCzgk4Jx__6oBeLoMKcydo_Q';
 const TWITCH_USER          = 'oddlysuggestive';
@@ -179,30 +179,17 @@ async function loadYoutubeGallery() {
   } catch { galleryGrid.innerHTML = ''; }
 }
 
-let cachedTwitchToken = null;
-
-async function getTwitchAppToken() {
-  if (cachedTwitchToken) return cachedTwitchToken;
-  const res = await fetch('https://id.twitch.tv/oauth2/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `client_id=${TWITCH_CLIENT_ID}&client_secret=${TWITCH_CLIENT_SECRET}&grant_type=client_credentials`,
-  });
-  const { access_token } = await res.json();
-  cachedTwitchToken = access_token;
-  return access_token;
-}
-
+// Twitch VODs come from our own Netlify Function (netlify/functions/twitch-vods.mjs),
+// which holds the Twitch client secret server-side. It won't exist under a plain
+// static server (Live Server / npx serve) — use `netlify dev` to test the gallery locally.
 async function loadTwitchGallery() {
   try {
-    const token   = await getTwitchAppToken();
-    const headers = { 'Client-Id': TWITCH_CLIENT_ID, 'Authorization': `Bearer ${token}` };
-    const { data: [user] } = await fetch(`https://api.twitch.tv/helix/users?login=${TWITCH_USER}`, { headers }).then(r => r.json());
-    if (!user) { galleryGrid.innerHTML = ''; return; }
-    const { data: videos } = await fetch(`https://api.twitch.tv/helix/videos?user_id=${user.id}&type=archive&first=8`, { headers }).then(r => r.json());
+    const res = await fetch('/api/twitch-vods');
+    if (!res.ok) { galleryGrid.innerHTML = ''; return; }
+    const { videos } = await res.json();
     if (!videos?.length) { galleryGrid.innerHTML = ''; return; }
-    galleryGrid.innerHTML = videos.map(({ url, thumbnail_url, title, id }) => {
-      const thumb = thumbnail_url.replace('%{width}', '480').replace('%{height}', '270');
+    galleryGrid.innerHTML = videos.map(({ url, thumbnail, title, id }) => {
+      const thumb = thumbnail;
       return `
         <a class="gallery-card" href="${url}" data-vod-id="${id}" data-vod-type="twitch" role="listitem">
           <img src="${thumb}" alt="${escHtml(title)}" loading="lazy">

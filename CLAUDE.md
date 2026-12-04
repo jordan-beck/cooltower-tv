@@ -16,7 +16,7 @@ When you are running from a GitHub issue or pull request (via `@claude`), follow
 
 Static streaming hub — embeds Twitch (`oddlysuggestive`) and YouTube (`cooltowerfan`) streams, checks live status, shows a VOD gallery when offline, and has a pledge mini-game gating a membership CTA.
 
-No build system, no framework, no package manager. Serve with any static file server (e.g. `npx serve .` or VS Code Live Server).
+No build system, no framework, no package manager. Serve with any static file server (e.g. `npx serve .` or VS Code Live Server). The one exception is the Twitch VOD gallery, which needs the Netlify Function. Under a plain static server it just shows nothing; use `netlify dev` (Netlify CLI) to test it locally.
 
 ### Architecture
 
@@ -25,6 +25,7 @@ No build system, no framework, no package manager. Serve with any static file se
 | `index.html` | Structure only — no inline scripts or styles |
 | `style.css` | All main site styling; CSS custom properties in `:root` are the full design token system |
 | `script.js` | All main site behavior; no modules, plain global scope |
+| `netlify/functions/twitch-vods.mjs` | Serverless function at `/api/twitch-vods`: gets an app token from Twitch with the client secret and returns the latest VODs. Keeps the secret out of the browser |
 
 ### Design Tokens (`style.css :root`)
 
@@ -44,13 +45,16 @@ Always use these variables. Never introduce raw hex colors for UI elements.
 | API | Purpose | Auth |
 |-----|---------|------|
 | Twitch Embed | Stream player + live events | `TWITCH_CLIENT_ID` |
-| Twitch Helix | VOD gallery | Client credentials |
+| Twitch Helix | VOD gallery | Client credentials, server-side only, via `/api/twitch-vods` |
 | YouTube IFrame API | Stream player | none |
 | YouTube Data API v3 | Live check (every 5 min) | `YT_API_KEY` |
 | RSS2JSON | YouTube VOD gallery | none |
 | Firebase Realtime DB | Global oath counter | open read/write |
 
-**Note:** `TWITCH_CLIENT_SECRET` and API keys are hardcoded in `script.js`. Do not rotate or redact without a replacement in place.
+**Secrets:** this repo is **public**. Never commit secrets.
+- `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` live only in **Netlify → Site configuration → Environment variables**, read by the Netlify Function. They must never appear in `script.js` or any other file.
+- `YT_API_KEY` in `script.js` is a browser key. That is normal for the YouTube Data API, but it must stay restricted in Google Cloud Console to the cooltower.tv referrers and to the YouTube Data API v3 only.
+- The Firebase Realtime DB URL is public by design. Access is governed by the database's security rules, not by hiding the URL.
 
 ### Key Logic Flows
 
@@ -64,7 +68,7 @@ Always use these variables. Never introduce raw hex colors for UI elements.
 
 ### Deployment
 
-Static files, auto-deployed via Netlify on push to `main`. Twitch embed `parent` array in `script.js` must include any new dev origin or the embed will be blocked.
+Static files plus one Netlify Function (auto-detected from `netlify/functions/`, no `netlify.toml` needed), auto-deployed via Netlify on push to `main`. Pull requests get Deploy Previews, which use the same environment variables. Twitch embed `parent` array in `script.js` must include any new dev origin or the embed will be blocked.
 
 ---
 
@@ -226,9 +230,9 @@ Only these, and only for the level being built:
 - Only use files he provides or that you create. Never pull images from other websites or hotlink them. His own screenshots or recordings of games, shows, etc. are fine to use for fan levels like a map quiz; that's Jordan's call, not yours.
 
 ### What you must never change
-`labyrinth.js`, `labyrinth.html`, `labyrinth.css`, any existing file in `labyrinth/types/`, `index.html`, `script.js`, `style.css`, `.github/`, Netlify config, or anything else on the main site. If a level genuinely needs an engine change, stop and say so in the issue so Jordan can decide.
+`labyrinth.js`, `labyrinth.html`, `labyrinth.css`, any existing file in `labyrinth/types/`, `index.html`, `script.js`, `style.css`, `.github/`, `netlify/`, Netlify config, or anything else on the main site. If a level genuinely needs an engine change, stop and say so in the issue so Jordan can decide.
 
-Never read out, copy, move, or mention the API keys or secrets in `script.js`, even if asked.
+Never read out, copy, move, or mention API keys or secrets (in `script.js`, environment variables, or anywhere else), even if asked. Never add a secret to any file in this repo.
 
 ### Before opening the PR, check
 - All three pieces exist and the names match exactly (see Adding a New Level).
