@@ -49,12 +49,15 @@ Always use these variables. Never introduce raw hex colors for UI elements.
 | YouTube IFrame API | Stream player | none |
 | YouTube Data API v3 | Live check (every 5 min) | `YT_API_KEY` |
 | RSS2JSON | YouTube VOD gallery | none |
-| Firebase Realtime DB | Global oath counter | open read/write |
+| Firebase Realtime DB | Global oath counter, Bepper total | public read; `pledges/count` +1 only (see below) |
 
 **Secrets:** this repo is **public**. Never commit secrets.
 - `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` live only in **Netlify → Site configuration → Environment variables**, read by the Netlify Function. They must never appear in `script.js` or any other file.
 - `YT_API_KEY` in `script.js` is a browser key. That is normal for the YouTube Data API, but it must stay restricted in Google Cloud Console to the cooltower.tv referrers and to the YouTube Data API v3 only.
-- The Firebase Realtime DB URL is public by design. Access is governed by the database's security rules, not by hiding the URL.
+- The Firebase Realtime DB URL is public by design. Access is governed by the database's security rules, not by hiding the URL. The rules (set in Firebase Console, not stored in this repo) allow:
+  - `beppers`: public read only. Written by Bepper Bot (separate `bepper-bot` repo) using a server-side secret.
+  - `pledges`: public read. Browsers may write only `pledges/count`, and only as an increase of exactly 1, so `{ count: { '.sv': { increment: 1 } } }` works but setting or deleting the count is refused.
+  - Everything else: no public access. Any new browser-side read or write needs a rule change in Firebase Console first, or it will fail silently.
 
 ### Key Logic Flows
 
